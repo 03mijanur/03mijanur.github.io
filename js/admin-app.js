@@ -7,9 +7,18 @@ import {
   escapeHtml,
   formatMultilineHtml,
   formatDate,
+  timeAgo,
   showToast,
   copyToClipboard,
+  flashCopied,
+  confirmDialog,
+  setButtonLoading,
   initTheme,
+  initPasswordToggles,
+  initScrollUX,
+  bindOfflineRetry,
+  showOfflineBanner,
+  countUp,
   getAuthErrorMessage
 } from "./firebase-config.js";
 
@@ -44,7 +53,9 @@ const state = {
   comments: [],
   postSearch: "",
   commentSearch: "",
-  unsubscribers: []
+  catIdTouched: false,
+  unsubscribers: [],
+  authResolved: false
 };
 
 // ============================================================================
@@ -93,6 +104,7 @@ const el = {
   postExplanation: document.getElementById("post-explanation"),
   postReference: document.getElementById("post-reference"),
 
+  uploadBox: document.getElementById("upload-box"),
   postImageFile: document.getElementById("post-image-file"),
   uploadStatusText: document.getElementById("upload-status-text"),
   uploadProgressWrap: document.getElementById("upload-progress-wrap"),
@@ -117,7 +129,13 @@ const el = {
   adminCommentList: document.getElementById("admin-comment-list")
 };
 
+// ---------------------------------------------------------------------------
+// Global UI initialization
+// ---------------------------------------------------------------------------
 initTheme("theme-toggle");
+initPasswordToggles();
+initScrollUX();
+bindOfflineRetry();
 
 // ============================================================================
 // Admin Tabs Switching
@@ -127,6 +145,7 @@ document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
     const tab = btn.getAttribute("data-admin-tab");
     document.querySelectorAll("[data-admin-tab]").forEach((b) => {
       b.classList.toggle("active", b === btn);
+      b.setAttribute("aria-selected", String(b === btn));
     });
     el.tabPanelPosts.classList.toggle("hidden", tab !== "posts");
     el.tabPanelCategories.classList.toggle("hidden", tab !== "categories");
@@ -138,7 +157,10 @@ document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
 // Authentication & Admin Collection Verification
 // ============================================================================
 function showAdminAuthError(msg) {
-  el.adminAuthAlert.textContent = msg;
+  el.adminAuthAlert.innerHTML = `
+    <span class="alert-icon" aria-hidden="true">⚠️</span>
+    <span>${escapeHtml(msg)}</span>
+  `;
   el.adminAuthAlert.className = "alert-box alert-error";
   el.adminAuthAlert.classList.remove("hidden");
 }
@@ -146,8 +168,13 @@ function showAdminAuthError(msg) {
 el.adminLoginForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   el.adminAuthAlert.classList.add("hidden");
-  el.adminLoginSubmit.disabled = true;
-  el.adminLoginSubmit.textContent = "Verifying...";
+
+  if (!el.adminEmail.value.trim() || !el.adminPassword.value) {
+    showAdminAuthError("Please enter both the admin email and password.");
+    return;
+  }
+
+  setButtonLoading(el.adminLoginSubmit, true, "Verifying…");
   try {
     await signInWithEmailAndPassword(
       auth,
@@ -157,35 +184,43 @@ el.adminLoginForm?.addEventListener("submit", async (e) => {
   } catch (err) {
     showAdminAuthError(getAuthErrorMessage(err));
   } finally {
-    el.adminLoginSubmit.disabled = false;
-    el.adminLoginSubmit.textContent = "Admin Sign In";
+    setButtonLoading(el.adminLoginSubmit, false);
   }
 });
 
-el.adminGoogleBtn?.addEventListener("click", async () => {
+el.adminGoogleBtn?.addEventListener("click", async (e) => {
   el.adminAuthAlert.classList.add("hidden");
-  el.adminGoogleBtn.disabled = true;
+  const btn = e.currentTarget;
+  setButtonLoading(btn, true, "Opening Google…");
   try {
     await signInWithPopup(auth, googleProvider);
   } catch (err) {
     showAdminAuthError(getAuthErrorMessage(err));
   } finally {
-    el.adminGoogleBtn.disabled = false;
+    setButtonLoading(btn, false);
   }
 });
 
 async function handleSignOut() {
-  await signOut(auth);
-  showToast("Signed out successfully.", "info");
+  setButtonLoading(el.adminLogoutBtn, true, "…");
+  try {
+    await signOut(auth);
+    showToast("Signed out successfully.", "info");
+  } catch (err) {
+    showToast("Failed to sign out: " + err.message, "error");
+  } finally {
+    setButtonLoading(el.adminLogoutBtn, false);
+  }
 }
 
 el.adminLogoutBtn?.addEventListener("click", handleSignOut);
 el.deniedLogoutBtn?.addEventListener("click", handleSignOut);
 
-el.copyUidBtn?.addEventListener("click", async () => {
+el.copyUidBtn?.addEventListener("click", async (e) => {
   const uid = el.deniedUid.textContent.trim();
   const ok = await copyToClipboard(uid);
-  showToast(ok ? "UID copied." : "Failed to copy.", ok ? "success" : "error");
+  if (ok) flashCopied(e.currentTarget);
+  showToast(ok ? "UID copied. Paste it as the Document ID in the admins collection." : "Failed to copy.", ok ? "success" : "error");
 });
 
 function cleanupListeners() {
@@ -199,10 +234,21 @@ function cleanupListeners() {
   state.unsubscribers = [];
 }
 
+// If Firebase never answers (offline / blocked), surface a retry banner.
+setTimeout(() => {
+  if (!state.authResolved) {
+    el.adminLoading?.classList.add("hidden");
+    el.adminAuthGate?.classList.remove("hidden");
+    showOfflineBanner(true);
+  }
+}, 10000);
+
 onAuthStateChanged(auth, async (user) => {
   cleanupListeners();
   state.user = user;
   state.isAdmin = false;
+  state.authResolved = true;
+  showOfflineBanner(false);
 
   el.adminLoading.classList.remove("hidden");
   el.adminAuthGate.classList.add("hidden");
@@ -267,7 +313,7 @@ function startAdminListeners() {
 
     state.customCategoryIds = customIds;
     state.categories = Array.from(merged.values()).sort((a, b) => a.order - b.order);
-    el.statCats.textContent = String(state.categories.length);
+    countUp(el.statCats, state.categories.length);
     renderCategoryDropdown();
     renderCategoryManager();
     renderAdminPosts();
@@ -278,7 +324,7 @@ function startAdminListeners() {
     snapshot.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
     list.sort((a, b) => getMillis(b.createdAt) - getMillis(a.createdAt));
     state.posts = list;
-    el.statPosts.textContent = String(list.length);
+    countUp(el.statPosts, list.length);
     renderAdminPosts();
   });
 
@@ -287,7 +333,7 @@ function startAdminListeners() {
     snapshot.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
     list.sort((a, b) => getMillis(b.createdAt) - getMillis(a.createdAt));
     state.comments = list;
-    el.statComments.textContent = String(list.length);
+    countUp(el.statComments, list.length);
     renderAdminComments();
   });
 
@@ -302,7 +348,7 @@ function getMillis(ts) {
 }
 
 // ============================================================================
-// Live Arabic Preview & ImgBB Image Upload
+// Live Arabic Preview & ImgBB Image Upload (with drag & drop)
 // ============================================================================
 el.postArabic?.addEventListener("input", () => {
   const val = el.postArabic.value.trim();
@@ -335,12 +381,43 @@ el.removeImageBtn?.addEventListener("click", () => {
   el.uploadProgressWrap.classList.add("hidden");
   el.uploadStatusText.textContent = "Image removed.";
   updateImagePreview("");
+  showToast("Image removed from the form.", "info");
+});
+
+// Drag & drop support on the upload box
+["dragenter", "dragover"].forEach((evt) => {
+  el.uploadBox?.addEventListener(evt, (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    el.uploadBox.classList.add("dragover");
+  });
+});
+
+["dragleave", "drop"].forEach((evt) => {
+  el.uploadBox?.addEventListener(evt, (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (evt === "dragleave" && e.target !== el.uploadBox) return;
+    el.uploadBox.classList.remove("dragover");
+  });
+});
+
+el.uploadBox?.addEventListener("drop", (e) => {
+  const file = e.dataTransfer?.files?.[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    showToast("Please drop an image file (JPG, PNG, GIF or WebP).", "warning");
+    return;
+  }
+  handleImageFile(file);
 });
 
 el.postImageFile?.addEventListener("change", (e) => {
   const file = e.target.files?.[0];
-  if (!file) return;
+  if (file) handleImageFile(file);
+});
 
+function handleImageFile(file) {
   if (!IMGBB_API_KEY || IMGBB_API_KEY === "YOUR_IMGBB_API_KEY") {
     showToast("Please configure IMGBB_API_KEY in js/firebase-config.js.", "error");
     return;
@@ -352,7 +429,7 @@ el.postImageFile?.addEventListener("change", (e) => {
   }
 
   uploadToImgBB(file);
-});
+}
 
 function uploadToImgBB(file) {
   const formData = new FormData();
@@ -360,7 +437,7 @@ function uploadToImgBB(file) {
 
   el.uploadProgressWrap.classList.remove("hidden");
   el.uploadProgressFill.style.width = "0%";
-  el.uploadStatusText.textContent = "Uploading image to ImgBB... 0%";
+  el.uploadStatusText.textContent = "Uploading image to ImgBB… 0%";
   el.postSubmitBtn.disabled = true;
 
   const xhr = new XMLHttpRequest();
@@ -370,7 +447,7 @@ function uploadToImgBB(file) {
     if (evt.lengthComputable) {
       const pct = Math.round((evt.loaded / evt.total) * 100);
       el.uploadProgressFill.style.width = `${pct}%`;
-      el.uploadStatusText.textContent = `Uploading image to ImgBB... ${pct}%`;
+      el.uploadStatusText.textContent = `Uploading image to ImgBB… ${pct}%`;
     }
   });
 
@@ -410,7 +487,9 @@ function resetPostForm() {
   el.postForm.reset();
   el.postEditId.value = "";
   el.formModeTitle.textContent = "Add New Dua or Article";
-  el.postSubmitBtn.textContent = "Publish Post";
+  el.postSubmitBtn.innerHTML = el.postSubmitBtn.dataset.originalHtml || "Publish Post";
+  delete el.postSubmitBtn.dataset.originalHtml;
+  el.postSubmitBtn.disabled = false;
   el.cancelEditBtn.classList.add("hidden");
   el.arabicLivePreviewWrap.classList.add("hidden");
   el.arabicLivePreview.innerHTML = "";
@@ -419,7 +498,10 @@ function resetPostForm() {
   updateImagePreview("");
 }
 
-el.cancelEditBtn?.addEventListener("click", resetPostForm);
+el.cancelEditBtn?.addEventListener("click", () => {
+  resetPostForm();
+  showToast("Edit cancelled — form reset for a new post.", "info");
+});
 
 el.postForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -444,8 +526,15 @@ el.postForm?.addEventListener("submit", async (e) => {
     return;
   }
 
-  el.postSubmitBtn.disabled = true;
-  el.postSubmitBtn.textContent = editId ? "Updating..." : "Publishing...";
+  if (!editId && !payload.category) {
+    showToast("Please choose a category first.", "error");
+    return;
+  }
+
+  if (!el.postSubmitBtn.dataset.originalHtml) {
+    el.postSubmitBtn.dataset.originalHtml = el.postSubmitBtn.innerHTML;
+  }
+  setButtonLoading(el.postSubmitBtn, true, editId ? "Updating…" : "Publishing…");
 
   try {
     if (editId) {
@@ -461,9 +550,7 @@ el.postForm?.addEventListener("submit", async (e) => {
     resetPostForm();
   } catch (err) {
     showToast("Failed to save post: " + err.message, "error");
-  } finally {
-    el.postSubmitBtn.disabled = false;
-    el.postSubmitBtn.textContent = el.postEditId.value ? "Update Post" : "Publish Post";
+    setButtonLoading(el.postSubmitBtn, false);
   }
 });
 
@@ -493,7 +580,11 @@ function renderAdminPosts() {
   if (filtered.length === 0) {
     el.adminPostList.innerHTML = `
       <div style="text-align:center;padding:2rem;color:var(--text-muted);">
-        No posts found. Create a new post using the form on the left.
+        ${
+          state.posts.length === 0
+            ? "No posts yet. Create your first post using the form on the left, or load the sample pack."
+            : "No posts match your search. Try a different keyword."
+        }
       </div>
     `;
     return;
@@ -504,30 +595,30 @@ function renderAdminPosts() {
       const cat = state.categories.find((c) => c.id === p.category);
       const catLabel = cat ? `${cat.icon} ${cat.name}` : p.category;
       const meaning = p.meaning || p.meaningBn || "";
+      const fullDate = formatDate(p.createdAt);
       return `
         <div class="admin-list-item">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          <div class="admin-item-row">
             <span class="category-badge">${escapeHtml(catLabel)}</span>
-            <span class="card-date">${escapeHtml(formatDate(p.createdAt))}</span>
+            <span class="card-date" title="Created: ${escapeHtml(fullDate)}">${escapeHtml(timeAgo(p.createdAt))}</span>
           </div>
-          <strong style="font-size:1rem;">${escapeHtml(p.title)}</strong>
+          <div class="admin-item-title">${escapeHtml(p.title)}</div>
           ${
             p.arabicText
               ? `<div class="arabic-text" dir="rtl" lang="ar" style="font-size:1.25rem;line-height:1.85;">${escapeHtml(p.arabicText)}</div>`
               : ""
           }
-          <div style="font-size:0.86rem;color:var(--text-secondary);">
-            <strong>Meaning:</strong> ${escapeHtml(meaning)}
-          </div>
-          <div style="font-size:0.8rem;color:var(--gold-600);font-weight:600;">
-            Reference: ${escapeHtml(p.reference)}
-          </div>
+          <div class="admin-item-meta"><strong>Meaning:</strong> ${escapeHtml(meaning)}</div>
+          <div class="admin-item-reference">Reference: ${escapeHtml(p.reference)}</div>
           <div class="admin-item-actions">
-            <button class="btn btn-sm" type="button" data-admin-edit="${escapeHtml(p.id)}">
-              Edit
+            <button class="btn btn-sm" type="button" data-admin-edit="${escapeHtml(p.id)}" title="Load this post into the form to edit it">
+              ✎ Edit
             </button>
-            <button class="btn btn-sm btn-danger" type="button" data-admin-delete="${escapeHtml(p.id)}">
-              Delete
+            <button class="btn btn-sm" type="button" data-admin-view="${escapeHtml(p.id)}" title="Open this post in the user portal">
+              👁 View
+            </button>
+            <button class="btn btn-sm btn-danger" type="button" data-admin-delete="${escapeHtml(p.id)}" title="Permanently delete this post">
+              🗑 Delete
             </button>
           </div>
         </div>
@@ -565,19 +656,37 @@ el.adminPostList?.addEventListener("click", async (e) => {
     el.postSubmitBtn.textContent = "Update Post";
     el.cancelEditBtn.classList.remove("hidden");
     el.postForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.postTitle.focus();
+    showToast(`Editing: ${post.title}`, "info");
+    return;
+  }
+
+  const viewBtn = e.target.closest("[data-admin-view]");
+  if (viewBtn) {
+    const id = viewBtn.getAttribute("data-admin-view");
+    window.open(`./index.html?post=${encodeURIComponent(id)}`, "_blank", "noopener");
     return;
   }
 
   const delBtn = e.target.closest("[data-admin-delete]");
   if (delBtn) {
     const id = delBtn.getAttribute("data-admin-delete");
-    if (!window.confirm("Are you sure you want to delete this post?")) return;
+    const post = state.posts.find((p) => p.id === id);
+    const ok = await confirmDialog({
+      title: "Delete this post?",
+      message: `"${post?.title || "This post"}" will be permanently removed from the portal for all users.`,
+      okText: "Yes, delete post",
+      icon: "🗑️"
+    });
+    if (!ok) return;
+    setButtonLoading(delBtn, true, "Deleting…");
     try {
       await deleteDoc(doc(db, "posts", id));
       if (el.postEditId.value === id) resetPostForm();
       showToast("Post deleted.", "info");
     } catch (err) {
       showToast("Failed to delete post: " + err.message, "error");
+      setButtonLoading(delBtn, false);
     }
   }
 });
@@ -603,18 +712,38 @@ function renderCategoryManager() {
     .map((c) => {
       const isCustom = state.customCategoryIds.has(c.id);
       return `
-        <div class="glass-subtle" style="padding:0.65rem 0.9rem;display:flex;align-items:center;gap:0.65rem;">
-          <span>${escapeHtml(c.icon)} <strong>${escapeHtml(c.name)}</strong> <small style="color:var(--text-muted);">(${escapeHtml(c.id)})</small></span>
+        <div class="glass-subtle category-manager-item">
+          <span>
+            ${escapeHtml(c.icon)} <span class="cat-name">${escapeHtml(c.name)}</span>
+            <small class="cat-slug">(${escapeHtml(c.id)})</small>
+          </span>
           ${
             isCustom
-              ? `<button class="btn btn-sm btn-danger" type="button" data-delete-cat="${escapeHtml(c.id)}">Delete</button>`
-              : `<span class="card-date">Default</span>`
+              ? `<button class="btn btn-sm btn-danger" type="button" data-delete-cat="${escapeHtml(c.id)}" title="Delete this custom category">
+                   🗑 Delete
+                 </button>`
+              : `<span class="card-date" title="Default category — managed in firebase-config.js">Default</span>`
           }
         </div>
       `;
     })
     .join("");
 }
+
+// Auto-suggest a slug from the category name until the user edits the ID field
+el.catNameEn?.addEventListener("input", () => {
+  if (state.catIdTouched) return;
+  const slug = el.catNameEn.value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  if (slug) el.catId.value = slug;
+});
+
+el.catId?.addEventListener("input", () => {
+  state.catIdTouched = true;
+});
 
 el.categoryForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -631,6 +760,12 @@ el.categoryForm?.addEventListener("submit", async (e) => {
     return;
   }
 
+  const submitBtn = el.categoryForm.querySelector("button[type='submit']");
+  if (!submitBtn.dataset.originalHtml) {
+    submitBtn.dataset.originalHtml = submitBtn.innerHTML;
+  }
+  setButtonLoading(submitBtn, true, "Saving…");
+
   try {
     await setDoc(doc(db, "categories", rawId), {
       name,
@@ -641,9 +776,12 @@ el.categoryForm?.addEventListener("submit", async (e) => {
     el.categoryForm.reset();
     el.catIcon.value = "🌙";
     el.catOrder.value = String(state.categories.length + 1);
-    showToast("Category saved.", "success");
+    state.catIdTouched = false;
+    showToast(`Category "${name}" saved.`, "success");
   } catch (err) {
     showToast("Failed to add category: " + err.message, "error");
+  } finally {
+    setButtonLoading(submitBtn, false);
   }
 });
 
@@ -651,12 +789,21 @@ el.categoryManagerList?.addEventListener("click", async (e) => {
   const btn = e.target.closest("[data-delete-cat]");
   if (!btn) return;
   const catId = btn.getAttribute("data-delete-cat");
-  if (!window.confirm(`Delete category "${catId}"?`)) return;
+  const cat = state.categories.find((c) => c.id === catId);
+  const ok = await confirmDialog({
+    title: "Delete this category?",
+    message: `Custom category "${cat?.name || catId}" will be removed. Posts already filed under it keep their category value.`,
+    okText: "Yes, delete it",
+    icon: "🗂️"
+  });
+  if (!ok) return;
+  setButtonLoading(btn, true, "Deleting…");
   try {
     await deleteDoc(doc(db, "categories", catId));
     showToast("Category deleted.", "info");
   } catch (err) {
     showToast("Failed to delete category: " + err.message, "error");
+    setButtonLoading(btn, false);
   }
 });
 
@@ -682,7 +829,11 @@ function renderAdminComments() {
   if (filtered.length === 0) {
     el.adminCommentList.innerHTML = `
       <div style="text-align:center;padding:2rem;color:var(--text-muted);">
-        No comments found.
+        ${
+          state.comments.length === 0
+            ? "No comments yet. Comments posted by users will appear here for moderation."
+            : "No comments match your search."
+        }
       </div>
     `;
     return;
@@ -692,17 +843,17 @@ function renderAdminComments() {
     .map(
       (c) => `
       <div class="admin-list-item">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+        <div class="admin-item-row">
           <strong style="color:var(--emerald-800);">${escapeHtml(c.authorName || "User")}</strong>
-          <span class="card-date">${escapeHtml(formatDate(c.createdAt))}</span>
+          <span class="card-date" title="${escapeHtml(formatDate(c.createdAt))}">${escapeHtml(timeAgo(c.createdAt))}</span>
         </div>
         <div style="font-size:0.8rem;color:var(--text-muted);">
           Post: ${escapeHtml(c.postTitle || c.postId)}
         </div>
         <div class="comment-body">${formatMultilineHtml(c.text)}</div>
         <div>
-          <button class="btn btn-sm btn-danger" type="button" data-mod-delete="${escapeHtml(c.id)}">
-            Delete Comment
+          <button class="btn btn-sm btn-danger" type="button" data-mod-delete="${escapeHtml(c.id)}" title="Permanently remove this comment">
+            🗑 Delete Comment
           </button>
         </div>
       </div>
@@ -715,12 +866,21 @@ el.adminCommentList?.addEventListener("click", async (e) => {
   const btn = e.target.closest("[data-mod-delete]");
   if (!btn) return;
   const id = btn.getAttribute("data-mod-delete");
-  if (!window.confirm("Delete this comment?")) return;
+  const comment = state.comments.find((c) => c.id === id);
+  const ok = await confirmDialog({
+    title: "Delete this comment?",
+    message: `Comment by ${comment?.authorName || "a user"} will be permanently removed.`,
+    okText: "Yes, delete it",
+    icon: "💬"
+  });
+  if (!ok) return;
+  setButtonLoading(btn, true, "Deleting…");
   try {
     await deleteDoc(doc(db, "comments", id));
     showToast("Comment deleted.", "info");
   } catch (err) {
     showToast("Failed to delete comment: " + err.message, "error");
+    setButtonLoading(btn, false);
   }
 });
 
@@ -801,10 +961,16 @@ const SAMPLE_SALAFI_POSTS = [
 
 el.seedSampleBtn?.addEventListener("click", async () => {
   if (!state.isAdmin || !state.user) return;
-  if (!window.confirm("Add 5 sample authentic Duas & Salafi rulings to Firestore?")) return;
+  const ok = await confirmDialog({
+    title: "Load sample content?",
+    message: "5 sample authentic Duas & Salafi rulings will be added to the posts collection in Firestore.",
+    okText: "Yes, add 5 samples",
+    danger: false,
+    icon: "✦"
+  });
+  if (!ok) return;
 
-  el.seedSampleBtn.disabled = true;
-  el.seedSampleBtn.textContent = "Adding samples...";
+  setButtonLoading(el.seedSampleBtn, true, "Adding samples…");
   try {
     for (const item of SAMPLE_SALAFI_POSTS) {
       await addDoc(collection(db, "posts"), {
@@ -818,7 +984,6 @@ el.seedSampleBtn?.addEventListener("click", async () => {
   } catch (err) {
     showToast("Failed to add samples: " + err.message, "error");
   } finally {
-    el.seedSampleBtn.disabled = false;
-    el.seedSampleBtn.textContent = "✦ Load 5 Sample Authentic Duas & Rulings";
+    setButtonLoading(el.seedSampleBtn, false);
   }
 });

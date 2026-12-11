@@ -6,9 +6,18 @@ import {
   escapeHtml,
   formatMultilineHtml,
   formatDate,
+  timeAgo,
   showToast,
   copyToClipboard,
+  flashCopied,
+  confirmDialog,
+  setButtonLoading,
   initTheme,
+  initPasswordToggles,
+  initScrollUX,
+  bindOfflineRetry,
+  showOfflineBanner,
+  countUp,
   getAuthErrorMessage
 } from "./firebase-config.js";
 
@@ -43,7 +52,9 @@ const ICONS = {
   comment: '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
   share: '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
   link: '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
-  book: '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+  book: '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  whatsapp: '<svg class="icon-fill icon-fill-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.297-.497.1-.198.05-.371-.025-.52-.074-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>',
+  facebook: '<svg class="icon-fill icon-fill-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 22.954 24 17.99 24 12.073z"/></svg>'
 };
 
 // ============================================================================
@@ -60,7 +71,10 @@ const state = {
   sortBy: "newest",
   openCommentPanels: new Set(),
   highlightPostId: new URLSearchParams(window.location.search).get("post") || null,
-  unsubscribers: []
+  unsubscribers: [],
+  searchDebounceTimer: null,
+  authResolved: false,
+  reader: { list: [], index: -1 }
 };
 
 // ============================================================================
@@ -115,6 +129,9 @@ const el = {
   readerModalCat: document.getElementById("reader-modal-cat"),
   readerModalTitle: document.getElementById("reader-modal-title"),
   readerModalBody: document.getElementById("reader-modal-body"),
+  readerPrevBtn: document.getElementById("reader-prev-btn"),
+  readerNextBtn: document.getElementById("reader-next-btn"),
+  readerPositionLabel: document.getElementById("reader-position-label"),
 
   mobileMenuOpen: document.getElementById("mobile-menu-open"),
   mobileMenuClose: document.getElementById("mobile-menu-close"),
@@ -123,9 +140,17 @@ const el = {
   bottomSearchFocus: document.getElementById("bottom-search-focus")
 };
 
-// Initialize Theme & Arabic Font Scale
+// ---------------------------------------------------------------------------
+// Global UI initialization
+// ---------------------------------------------------------------------------
 initTheme("theme-toggle");
+initPasswordToggles();
+initScrollUX();
+bindOfflineRetry();
 
+// ============================================================================
+// Arabic Font Scale (persisted)
+// ============================================================================
 const SCALE_KEY = "salafi_ar_font_scale";
 let arScale = parseFloat(localStorage.getItem(SCALE_KEY) || "1");
 if (Number.isNaN(arScale) || arScale < 0.8 || arScale > 1.5) arScale = 1;
@@ -135,6 +160,7 @@ function updateArabicScale(next) {
   arScale = Math.min(1.45, Math.max(0.85, Number(next.toFixed(2))));
   document.documentElement.style.setProperty("--ar-scale", String(arScale));
   localStorage.setItem(SCALE_KEY, String(arScale));
+  showToast(`Arabic text size: ${Math.round(arScale * 100)}%`, "info");
 }
 
 el.arFontDec?.addEventListener("click", () => updateArabicScale(arScale - 0.1));
@@ -142,30 +168,60 @@ el.arFontReset?.addEventListener("click", () => updateArabicScale(1));
 el.arFontInc?.addEventListener("click", () => updateArabicScale(arScale + 0.1));
 
 // ============================================================================
-// Focus Reader Modal
+// Focus Reader Modal — with Previous / Next navigation
 // ============================================================================
-function openReaderModal(post) {
+function setReaderContent(post) {
   const cat = getCategoryInfo(post.category);
   el.readerModalCat.textContent = `${cat.icon} ${cat.name}`;
   el.readerModalTitle.textContent = post.title;
   el.readerModalBody.innerHTML = buildPostSectionsHtml(post);
+  const label = el.readerPositionLabel;
+  if (label) {
+    label.textContent =
+      state.reader.index >= 0
+        ? `${state.reader.index + 1} of ${state.reader.list.length}`
+        : "";
+  }
+  const modal = el.readerModalBackdrop?.querySelector(".reader-modal");
+  if (modal) modal.scrollTop = 0;
+}
+
+function openReaderModal(post) {
+  // Build the navigation list from what the user is currently viewing.
+  let list = getFilteredAndSortedPosts();
+  if (!list.some((p) => p.id === post.id)) {
+    list = [...state.posts];
+  }
+  state.reader = { list, index: list.findIndex((p) => p.id === post.id) };
+  setReaderContent(post);
   el.readerModalBackdrop.classList.remove("hidden");
   document.body.style.overflow = "hidden";
+  el.readerModalClose?.focus();
+}
+
+function stepReader(delta) {
+  const { list, index } = state.reader;
+  if (!list.length || index < 0) return;
+  const next = Math.min(list.length - 1, Math.max(0, index + delta));
+  if (next === index) {
+    showToast(delta > 0 ? "You reached the last post." : "You are at the first post.", "info");
+    return;
+  }
+  state.reader.index = next;
+  setReaderContent(list[next]);
 }
 
 function closeReaderModal() {
   el.readerModalBackdrop.classList.add("hidden");
   document.body.style.overflow = "";
+  state.reader = { list: [], index: -1 };
 }
 
 el.readerModalClose?.addEventListener("click", closeReaderModal);
+el.readerPrevBtn?.addEventListener("click", () => stepReader(-1));
+el.readerNextBtn?.addEventListener("click", () => stepReader(1));
 el.readerModalBackdrop?.addEventListener("click", (e) => {
   if (e.target === el.readerModalBackdrop) closeReaderModal();
-});
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !el.readerModalBackdrop.classList.contains("hidden")) {
-    closeReaderModal();
-  }
 });
 
 el.readerModalBody?.addEventListener("click", async (e) => {
@@ -175,6 +231,7 @@ el.readerModalBody?.addEventListener("click", async (e) => {
   const post = state.posts.find((p) => p.id === postId);
   if (!post) return;
   const ok = await copyToClipboard(post.arabicText);
+  if (ok) flashCopied(copyBtn);
   showToast(ok ? "Arabic text copied." : "Failed to copy.", ok ? "success" : "error");
 });
 
@@ -184,6 +241,7 @@ el.readerModalBody?.addEventListener("click", async (e) => {
 function setDrawerOpen(isOpen) {
   el.mobileDrawer.classList.toggle("open", isOpen);
   el.mobileDrawerBackdrop.classList.toggle("open", isOpen);
+  el.mobileMenuOpen?.setAttribute("aria-expanded", String(isOpen));
 }
 
 el.mobileMenuOpen?.addEventListener("click", () => setDrawerOpen(true));
@@ -203,18 +261,43 @@ el.bottomSearchFocus?.addEventListener("click", () => {
   setTimeout(() => el.searchInput?.focus(), 300);
 });
 
+// Global keyboard shortcuts: "/" or Ctrl+K → search, Esc → close overlays
+document.addEventListener("keydown", (e) => {
+  const typing =
+    e.target instanceof HTMLElement &&
+    (e.target.tagName === "INPUT" ||
+      e.target.tagName === "TEXTAREA" ||
+      e.target.tagName === "SELECT" ||
+      e.target.isContentEditable);
+
+  if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+    e.preventDefault();
+    el.searchInput?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => el.searchInput?.focus(), 150);
+    return;
+  }
+
+  if (e.key === "Escape") {
+    if (!el.mobileDrawer.classList.contains("open")) return;
+    setDrawerOpen(false);
+  }
+});
+
 // ============================================================================
-// Auth UI & Handlers
+// Auth UI & Handlers — every submit button shows a real loading spinner
 // ============================================================================
 function showAuthAlert(msg, type = "error") {
-  el.authAlert.textContent = msg;
+  el.authAlert.innerHTML = `
+    <span class="alert-icon" aria-hidden="true">${type === "success" ? "✓" : "⚠️"}</span>
+    <span>${escapeHtml(msg)}</span>
+  `;
   el.authAlert.className = `alert-box ${type === "success" ? "alert-success" : "alert-error"}`;
   el.authAlert.classList.remove("hidden");
 }
 
 function clearAuthAlert() {
   el.authAlert.classList.add("hidden");
-  el.authAlert.textContent = "";
+  el.authAlert.innerHTML = "";
 }
 
 function switchAuthTab(mode) {
@@ -234,20 +317,24 @@ el.tabRegister?.addEventListener("click", () => switchAuthTab("register"));
 el.loginForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   clearAuthAlert();
-  el.loginSubmitBtn.disabled = true;
-  el.loginSubmitBtn.textContent = "Signing in...";
+
+  if (!el.loginEmail.value.trim() || !el.loginPassword.value) {
+    showAuthAlert("Please enter both your email address and password.", "error");
+    return;
+  }
+
+  setButtonLoading(el.loginSubmitBtn, true, "Signing in…");
   try {
     await signInWithEmailAndPassword(
       auth,
       el.loginEmail.value.trim(),
       el.loginPassword.value
     );
-    showToast("Signed in successfully.", "success");
+    showToast("Signed in successfully. Welcome!", "success");
   } catch (err) {
     showAuthAlert(getAuthErrorMessage(err), "error");
   } finally {
-    el.loginSubmitBtn.disabled = false;
-    el.loginSubmitBtn.textContent = "Sign In";
+    setButtonLoading(el.loginSubmitBtn, false);
   }
 });
 
@@ -260,58 +347,70 @@ el.registerForm?.addEventListener("submit", async (e) => {
 
   if (!name) {
     showAuthAlert("Please enter your full name.", "error");
+    el.registerName.focus();
+    return;
+  }
+  if (password.length < 6) {
+    showAuthAlert("Password must be at least 6 characters long.", "error");
+    el.registerPassword.focus();
     return;
   }
 
-  el.registerSubmitBtn.disabled = true;
-  el.registerSubmitBtn.textContent = "Creating account...";
+  setButtonLoading(el.registerSubmitBtn, true, "Creating account…");
   try {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(cred.user, { displayName: name });
     updateUserHeader(cred.user);
-    showToast("Account created successfully!", "success");
+    showToast("Account created successfully. Welcome!", "success");
   } catch (err) {
     showAuthAlert(getAuthErrorMessage(err), "error");
   } finally {
-    el.registerSubmitBtn.disabled = false;
-    el.registerSubmitBtn.textContent = "Create Account";
+    setButtonLoading(el.registerSubmitBtn, false);
   }
 });
 
-el.forgotPasswordBtn?.addEventListener("click", async () => {
+el.forgotPasswordBtn?.addEventListener("click", async (e) => {
   const email = el.loginEmail.value.trim();
   if (!email) {
     showAuthAlert("Please enter your email address first to reset your password.", "error");
     el.loginEmail.focus();
     return;
   }
+  const btn = e.currentTarget;
+  setButtonLoading(btn, true, "Sending…");
   try {
     await sendPasswordResetEmail(auth, email);
-    showAuthAlert("Password reset link sent to your email.", "success");
-  } catch (err) {
-    showAuthAlert(getAuthErrorMessage(err), "error");
-  }
-});
-
-el.googleSigninBtn?.addEventListener("click", async () => {
-  clearAuthAlert();
-  el.googleSigninBtn.disabled = true;
-  try {
-    await signInWithPopup(auth, googleProvider);
-    showToast("Signed in with Google.", "success");
+    showAuthAlert("Password reset link sent to your email. Check your inbox.", "success");
   } catch (err) {
     showAuthAlert(getAuthErrorMessage(err), "error");
   } finally {
-    el.googleSigninBtn.disabled = false;
+    setButtonLoading(btn, false);
+  }
+});
+
+el.googleSigninBtn?.addEventListener("click", async (e) => {
+  clearAuthAlert();
+  const btn = e.currentTarget;
+  setButtonLoading(btn, true, "Opening Google…");
+  try {
+    await signInWithPopup(auth, googleProvider);
+    showToast("Signed in with Google. Welcome!", "success");
+  } catch (err) {
+    showAuthAlert(getAuthErrorMessage(err), "error");
+  } finally {
+    setButtonLoading(btn, false);
   }
 });
 
 async function handleSignOut() {
+  setButtonLoading(el.logoutBtn, true, "…");
   try {
     await signOut(auth);
     showToast("Signed out successfully.", "info");
   } catch {
     showToast("Failed to sign out.", "error");
+  } finally {
+    setButtonLoading(el.logoutBtn, false);
   }
 }
 
@@ -325,6 +424,7 @@ function updateUserHeader(user) {
   if (!user) return;
   const displayName = user.displayName || user.email?.split("@")[0] || "User";
   el.userDisplayName.textContent = displayName;
+  el.userChip.title = displayName;
   el.mobileUserName.textContent = displayName;
   el.mobileUserEmail.textContent = user.email || "";
 
@@ -349,8 +449,20 @@ function cleanupListeners() {
   state.unsubscribers = [];
 }
 
+// If Firebase never answers (offline / blocked), surface a retry banner
+// instead of leaving the user stuck on the spinner forever.
+setTimeout(() => {
+  if (!state.authResolved) {
+    el.authLoading?.classList.add("hidden");
+    el.authGate?.classList.remove("hidden");
+    showOfflineBanner(true);
+  }
+}, 10000);
+
 onAuthStateChanged(auth, (user) => {
   state.user = user;
+  state.authResolved = true;
+  showOfflineBanner(false);
   el.authLoading.classList.add("hidden");
 
   if (!user) {
@@ -420,7 +532,7 @@ function startRealtimeListeners() {
         const target = document.querySelector(`[data-post-id="${CSS.escape(state.highlightPostId)}"]`);
         if (target) {
           target.scrollIntoView({ behavior: "smooth", block: "center" });
-          target.style.borderColor = "var(--gold-500)";
+          target.classList.add("card-highlight");
           state.highlightPostId = null;
         }
       }
@@ -431,6 +543,9 @@ function startRealtimeListeners() {
           <div class="empty-icon">⚠️</div>
           <h3>Failed to load content</h3>
           <p style="color:var(--text-muted);margin-top:0.4rem;">${escapeHtml(err.message)}</p>
+          <button class="btn" type="button" data-action="reload-page" title="Reload and try again">
+            ↻ Retry
+          </button>
         </div>
       `;
     }
@@ -518,11 +633,11 @@ function renderCategories() {
     counts.set(cid, (counts.get(cid) || 0) + 1);
   });
 
-  el.statTotalPosts.textContent = String(state.posts.length);
-  el.statCategoriesCount.textContent = String(state.categories.length);
+  countUp(el.statTotalPosts, state.posts.length);
+  countUp(el.statCategoriesCount, state.categories.length);
 
   const pillsHtml = [
-    `<button class="cat-pill ${state.activeCategory === "all" ? "active" : ""}" data-cat="all" type="button">
+    `<button class="cat-pill ${state.activeCategory === "all" ? "active" : ""}" data-cat="all" type="button" title="Show posts from every category">
        <span>All Topics</span>
        <span class="cat-count">${state.posts.length}</span>
      </button>`,
@@ -530,7 +645,7 @@ function renderCategories() {
       const count = counts.get(cat.id) || 0;
       const active = state.activeCategory === cat.id ? "active" : "";
       return `
-        <button class="cat-pill ${active}" data-cat="${escapeHtml(cat.id)}" type="button">
+        <button class="cat-pill ${active}" data-cat="${escapeHtml(cat.id)}" type="button" title="Show only ${escapeHtml(cat.name)} posts">
           <span>${escapeHtml(cat.icon)} ${escapeHtml(cat.name)}</span>
           <span class="cat-count">${count}</span>
         </button>
@@ -555,10 +670,14 @@ function renderCategories() {
   }
 }
 
+// Debounced live search — 200ms after the last keystroke
 el.searchInput?.addEventListener("input", (e) => {
-  state.searchQuery = e.target.value.trim().toLowerCase();
-  el.searchClear.classList.toggle("hidden", !state.searchQuery);
-  renderPosts();
+  clearTimeout(state.searchDebounceTimer);
+  state.searchDebounceTimer = setTimeout(() => {
+    state.searchQuery = e.target.value.trim().toLowerCase();
+    el.searchClear.classList.toggle("hidden", !state.searchQuery);
+    renderPosts();
+  }, 200);
 });
 
 el.searchClear?.addEventListener("click", () => {
@@ -617,20 +736,34 @@ function getFilteredAndSortedPosts() {
 
 function renderPosts() {
   const posts = getFilteredAndSortedPosts();
-  el.statVisiblePosts.textContent = String(posts.length);
+  countUp(el.statVisiblePosts, posts.length);
 
   if (posts.length === 0) {
+    const noContent = state.posts.length === 0;
     el.postsGrid.innerHTML = `
       <div class="glass-card empty-state">
-        <div class="empty-icon">🕌</div>
+        <svg class="mosque-art" width="88" height="72" viewBox="0 0 88 72" fill="none" aria-hidden="true">
+          <path d="M44 4c-9 8-13 14-13 21 0 4 3 8 6 10H51c3-2 6-6 6-10 0-7-4-13-13-21z" stroke="currentColor" stroke-width="2"/>
+          <path d="M20 52c0-10 5-16 10-17v-6h28v6c5 1 10 7 10 17v14H20V52z" stroke="currentColor" stroke-width="2"/>
+          <path d="M8 66h72" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="44" cy="30" r="4" stroke="currentColor" stroke-width="2"/>
+          <path d="M62 14l3-3m0 0l3 3m-3-3v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
         <h3>No Duas or articles found</h3>
-        <p style="color:var(--text-muted);margin-top:0.45rem;">
+        <p>
           ${
-            state.posts.length === 0
-              ? "Posts published from the Admin Dashboard will appear here in real time."
-              : "Try another search keyword or select All Topics."
+            noContent
+              ? "Posts published from the Admin Dashboard will appear here in real time. Please check back soon, in shaa Allah."
+              : "No post matches your current search and category. Try another keyword or reset the filters."
           }
         </p>
+        ${
+          noContent
+            ? ""
+            : `<button class="btn" type="button" data-action="reset-filters" title="Clear search and show all topics">
+                 ↺ Reset Filters
+               </button>`
+        }
       </div>
     `;
     return;
@@ -658,6 +791,8 @@ function buildPostSectionsHtml(post) {
              type="button"
              data-action="copy-arabic"
              data-post-id="${escapeHtml(post.id)}"
+             title="Copy the Arabic text to your clipboard"
+             aria-label="Copy Arabic text"
            >
              ${ICONS.copy} <span>Copy Arabic</span>
            </button>
@@ -705,20 +840,21 @@ function buildPostCardHtml(post) {
   const voteInfo = state.votesByPost.get(post.id) || { likes: 0, dislikes: 0, userVote: null };
   const comments = state.commentsByPost.get(post.id) || [];
   const isCommentsOpen = state.openCommentPanels.has(post.id);
+  const fullDate = formatDate(post.createdAt);
 
   return `
     <article class="glass-card dua-card" data-post-id="${escapeHtml(post.id)}">
       <div class="card-header">
         <div class="card-meta">
           <span class="category-badge">${escapeHtml(cat.icon)} ${escapeHtml(cat.name)}</span>
-          <span class="card-date">${escapeHtml(formatDate(post.createdAt))}</span>
+          <span class="card-date" title="Published: ${escapeHtml(fullDate)}">${escapeHtml(timeAgo(post.createdAt))}</span>
         </div>
         <button
           class="btn btn-sm"
           type="button"
           data-action="open-reader"
           data-post-id="${escapeHtml(post.id)}"
-          title="Open Focus Reader"
+          title="Open this post in a distraction-free focus reader"
         >
           ${ICONS.expand} <span>Focus View</span>
         </button>
@@ -736,6 +872,8 @@ function buildPostCardHtml(post) {
             data-action="vote"
             data-vote-type="like"
             data-post-id="${escapeHtml(post.id)}"
+            title="${voteInfo.userVote === "like" ? "Remove your like" : "Like this Dua"}"
+            aria-label="Like this post"
           >
             ${ICONS.like} <span class="like-count">${voteInfo.likes}</span>
           </button>
@@ -745,6 +883,8 @@ function buildPostCardHtml(post) {
             data-action="vote"
             data-vote-type="dislike"
             data-post-id="${escapeHtml(post.id)}"
+            title="${voteInfo.userVote === "dislike" ? "Remove your dislike" : "Dislike this post"}"
+            aria-label="Dislike this post"
           >
             ${ICONS.dislike} <span class="dislike-count">${voteInfo.dislikes}</span>
           </button>
@@ -753,6 +893,8 @@ function buildPostCardHtml(post) {
             type="button"
             data-action="toggle-comments"
             data-post-id="${escapeHtml(post.id)}"
+            title="Show or hide the comment section"
+            aria-expanded="${isCommentsOpen}"
           >
             ${ICONS.comment} <span>Comments (<span class="comment-count">${comments.length}</span>)</span>
           </button>
@@ -764,7 +906,7 @@ function buildPostCardHtml(post) {
             type="button"
             data-action="copy-full"
             data-post-id="${escapeHtml(post.id)}"
-            title="Copy full Dua"
+            title="Copy the full Dua — Arabic, transliteration, meaning and reference"
           >
             ${ICONS.copy} <span>Copy Dua</span>
           </button>
@@ -773,34 +915,36 @@ function buildPostCardHtml(post) {
             type="button"
             data-action="share-native"
             data-post-id="${escapeHtml(post.id)}"
-            title="Share"
+            title="Share using your device's share menu"
           >
             ${ICONS.share} <span>Share</span>
           </button>
           <button
-            class="action-btn"
+            class="action-btn share-whatsapp"
             type="button"
             data-action="share-whatsapp"
             data-post-id="${escapeHtml(post.id)}"
             title="Share on WhatsApp"
+            aria-label="Share on WhatsApp"
           >
-            WhatsApp
+            ${ICONS.whatsapp} <span>WhatsApp</span>
           </button>
           <button
-            class="action-btn"
+            class="action-btn share-facebook"
             type="button"
             data-action="share-facebook"
             data-post-id="${escapeHtml(post.id)}"
             title="Share on Facebook"
+            aria-label="Share on Facebook"
           >
-            Facebook
+            ${ICONS.facebook} <span>Facebook</span>
           </button>
           <button
             class="action-btn"
             type="button"
             data-action="copy-link"
             data-post-id="${escapeHtml(post.id)}"
-            title="Copy link"
+            title="Copy a direct link to this post"
           >
             ${ICONS.link} <span>Link</span>
           </button>
@@ -809,14 +953,20 @@ function buildPostCardHtml(post) {
 
       <div class="comments-section ${isCommentsOpen ? "" : "hidden"}" data-comments-panel="${escapeHtml(post.id)}">
         <form class="comment-form" data-comment-form="${escapeHtml(post.id)}">
-          <input
-            class="comment-input"
-            type="text"
-            maxlength="1000"
-            placeholder="Write a comment..."
-            required
-          />
-          <button class="btn btn-primary btn-sm" type="submit">Post</button>
+          <div class="comment-input-wrap">
+            <input
+              class="comment-input"
+              type="text"
+              maxlength="1000"
+              placeholder="Write a respectful comment…"
+              required
+              aria-label="Write a comment"
+            />
+            <span class="comment-counter" aria-hidden="true">0/1000</span>
+          </div>
+          <button class="btn btn-primary btn-sm" type="submit" title="Post your comment">
+            Post
+          </button>
         </form>
         <div class="comment-list" data-comment-list="${escapeHtml(post.id)}">
           ${buildCommentsListHtml(comments)}
@@ -829,7 +979,7 @@ function buildPostCardHtml(post) {
 function buildCommentsListHtml(comments) {
   if (!comments || comments.length === 0) {
     return `<p style="font-size:0.84rem;color:var(--text-muted);text-align:center;padding:0.4rem 0;">
-      No comments yet. Be the first to comment.
+      No comments yet. Be the first to share a benefit.
     </p>`;
   }
 
@@ -841,7 +991,7 @@ function buildCommentsListHtml(comments) {
           <div class="comment-top">
             <span class="comment-author">${escapeHtml(c.authorName || "User")}</span>
             <div style="display:flex;align-items:center;gap:0.5rem;">
-              <span class="comment-time">${escapeHtml(formatDate(c.createdAt))}</span>
+              <span class="comment-time" title="${escapeHtml(formatDate(c.createdAt))}">${escapeHtml(timeAgo(c.createdAt))}</span>
               ${
                 isOwner
                   ? `<button
@@ -849,6 +999,7 @@ function buildCommentsListHtml(comments) {
                        type="button"
                        data-action="delete-comment"
                        data-comment-id="${escapeHtml(c.id)}"
+                       title="Delete your comment"
                      >Delete</button>`
                   : ""
               }
@@ -870,11 +1021,13 @@ function updateAllVoteUI() {
     const dislikeBtn = card.querySelector('[data-vote-type="dislike"]');
     if (likeBtn) {
       likeBtn.classList.toggle("active-like", info.userVote === "like");
+      likeBtn.title = info.userVote === "like" ? "Remove your like" : "Like this Dua";
       const countEl = likeBtn.querySelector(".like-count");
       if (countEl) countEl.textContent = String(info.likes);
     }
     if (dislikeBtn) {
       dislikeBtn.classList.toggle("active-dislike", info.userVote === "dislike");
+      dislikeBtn.title = info.userVote === "dislike" ? "Remove your dislike" : "Dislike this post";
       const countEl = dislikeBtn.querySelector(".dislike-count");
       if (countEl) countEl.textContent = String(info.dislikes);
     }
@@ -916,6 +1069,16 @@ function buildFormattedDuaText(post) {
   return lines.join("\n");
 }
 
+el.postsGrid?.addEventListener("input", (e) => {
+  // Live character counter inside every comment field
+  const counter = e.target.closest(".comment-input")?.parentElement?.querySelector(".comment-counter");
+  if (!counter) return;
+  const len = e.target.value.length;
+  counter.textContent = `${len}/1000`;
+  counter.classList.toggle("limit", len >= 950 && len < 1000);
+  counter.classList.toggle("exceeded", len >= 1000);
+});
+
 el.postsGrid?.addEventListener("click", async (e) => {
   const btn = e.target.closest("[data-action]");
   if (!btn) return;
@@ -924,6 +1087,20 @@ el.postsGrid?.addEventListener("click", async (e) => {
   const postId = btn.getAttribute("data-post-id");
   const post = postId ? state.posts.find((p) => p.id === postId) : null;
 
+  if (action === "reload-page") {
+    window.location.reload();
+    return;
+  }
+
+  if (action === "reset-filters") {
+    state.searchQuery = "";
+    if (el.searchInput) el.searchInput.value = "";
+    el.searchClear?.classList.add("hidden");
+    selectCategory("all");
+    showToast("Filters cleared — showing all topics.", "info");
+    return;
+  }
+
   if (action === "open-reader" && post) {
     openReaderModal(post);
     return;
@@ -931,18 +1108,21 @@ el.postsGrid?.addEventListener("click", async (e) => {
 
   if (action === "copy-arabic" && post) {
     const ok = await copyToClipboard(post.arabicText);
+    if (ok) flashCopied(btn);
     showToast(ok ? "Arabic text copied." : "Failed to copy.", ok ? "success" : "error");
     return;
   }
 
   if (action === "copy-full" && post) {
     const ok = await copyToClipboard(buildFormattedDuaText(post));
+    if (ok) flashCopied(btn);
     showToast(ok ? "Formatted Dua copied." : "Failed to copy.", ok ? "success" : "error");
     return;
   }
 
   if (action === "copy-link" && post) {
     const ok = await copyToClipboard(getPostShareUrl(post.id));
+    if (ok) flashCopied(btn);
     showToast(ok ? "Link copied to clipboard." : "Failed to copy.", ok ? "success" : "error");
     return;
   }
@@ -989,10 +1169,12 @@ el.postsGrid?.addEventListener("click", async (e) => {
     const panel = document.querySelector(`[data-comments-panel="${CSS.escape(postId)}"]`);
     if (!panel) return;
     const isHidden = panel.classList.toggle("hidden");
+    btn.setAttribute("aria-expanded", String(!isHidden));
     if (isHidden) {
       state.openCommentPanels.delete(postId);
     } else {
       state.openCommentPanels.add(postId);
+      panel.querySelector(".comment-input")?.focus();
     }
     return;
   }
@@ -1002,9 +1184,15 @@ el.postsGrid?.addEventListener("click", async (e) => {
     const voteDocRef = doc(db, "votes", `${postId}_${state.user.uid}`);
     const current = state.votesByPost.get(postId)?.userVote;
 
+    // Instant visual pulse; the real-time listener confirms the numbers.
+    btn.classList.remove("vote-pulse");
+    void btn.offsetWidth;
+    btn.classList.add("vote-pulse");
+
     try {
       if (current === voteType) {
         await deleteDoc(voteDocRef);
+        showToast(voteType === "like" ? "Like removed." : "Dislike removed.", "info");
       } else {
         await setDoc(voteDocRef, {
           postId,
@@ -1012,6 +1200,7 @@ el.postsGrid?.addEventListener("click", async (e) => {
           type: voteType,
           updatedAt: serverTimestamp()
         });
+        showToast(voteType === "like" ? "Jazak Allahu khayran — liked!" : "Noted.", "success");
       }
     } catch (err) {
       showToast("Failed to save vote: " + err.message, "error");
@@ -1022,11 +1211,20 @@ el.postsGrid?.addEventListener("click", async (e) => {
   if (action === "delete-comment") {
     const commentId = btn.getAttribute("data-comment-id");
     if (!commentId) return;
+    const ok = await confirmDialog({
+      title: "Delete your comment?",
+      message: "This comment will be permanently removed for everyone.",
+      okText: "Yes, delete it",
+      icon: "🗑️"
+    });
+    if (!ok) return;
+    setButtonLoading(btn, true, "Deleting…");
     try {
       await deleteDoc(doc(db, "comments", commentId));
       showToast("Comment deleted.", "info");
     } catch (err) {
       showToast("Failed to delete comment: " + err.message, "error");
+      setButtonLoading(btn, false);
     }
   }
 });
@@ -1040,6 +1238,7 @@ el.postsGrid?.addEventListener("submit", async (e) => {
   const postId = form.getAttribute("data-comment-form");
   const input = form.querySelector(".comment-input");
   const submitBtn = form.querySelector("button[type='submit']");
+  const counter = form.querySelector(".comment-counter");
   const text = input?.value.trim();
 
   if (!text) return;
@@ -1048,7 +1247,7 @@ el.postsGrid?.addEventListener("submit", async (e) => {
   const authorName =
     state.user.displayName || state.user.email?.split("@")[0] || "User";
 
-  submitBtn.disabled = true;
+  setButtonLoading(submitBtn, true, "Posting…");
   try {
     await addDoc(collection(db, "comments"), {
       postId,
@@ -1059,10 +1258,11 @@ el.postsGrid?.addEventListener("submit", async (e) => {
       createdAt: serverTimestamp()
     });
     input.value = "";
-    showToast("Comment posted.", "success");
+    if (counter) counter.textContent = "0/1000";
+    showToast("Comment posted. Jazak Allahu khayran!", "success");
   } catch (err) {
     showToast("Failed to post comment: " + err.message, "error");
   } finally {
-    submitBtn.disabled = false;
+    setButtonLoading(submitBtn, false);
   }
 });

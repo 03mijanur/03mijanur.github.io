@@ -8,6 +8,13 @@
     name="description"
     content="Authentic Duas, Salat, Zakat, Hajj & Umrah, Hadith, and Aqeedah rulings according to the Quran and Sahih Sunnah upon the understanding of the Salaf as-Salih."
   />
+  <meta name="theme-color" content="#053a28" />
+
+  <!-- Favicon: gold octagram on emerald -->
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23053a28'/%3E%3Cpath d='M32 10l5.5 16.5L54 32l-16.5 5.5L32 54l-5.5-16.5L10 32l16.5-5.5z' fill='none' stroke='%23c9a227' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23c9a227'/%3E%3C/svg%3E"
+  />
 
   <!-- Google Fonts: Arabic (Amiri, Scheherazade New, Noto Naskh Arabic) & English/UI (Plus Jakarta Sans, Inter) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -20,12 +27,16 @@
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
-  <!-- Top Sticky Glass Header -->
+  <!-- Gold scroll progress hairline -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Top Sticky Emerald Header -->
   <header class="site-header">
     <div class="header-inner">
-      <a href="./index.html" class="brand">
+      <a href="./index.html" class="brand" title="Al-Daua — Home">
         <div class="brand-emblem" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.5l2 5.4 5.4-1.6-1.6 5.4 5.4 2-5.4 2 1.6 5.4-5.4-1.6-2 5.4-2-5.4-5.4 1.6 1.6-5.4-5.4-2 5.4-2L6.6 6.3l5.4 1.6z" opacity="0"/>
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
             <path d="M19 3v4M21 5h-4"/>
           </svg>
@@ -37,61 +48,78 @@
       </a>
 
       <div class="header-actions">
-        <button id="theme-toggle" class="btn btn-sm" type="button" aria-label="Toggle theme">
+        <!-- Theme toggle: label/icon is rendered by initTheme() -->
+        <button id="theme-toggle" class="btn btn-ghost btn-sm" type="button" aria-label="Toggle dark or light theme">
           Dark
         </button>
 
-        <div id="user-chip" class="user-chip hidden desktop-only">
-          <div id="user-avatar" class="user-avatar">U</div>
+        <div id="user-chip" class="user-chip hidden desktop-only" title="Signed-in account">
+          <div id="user-avatar" class="user-avatar" aria-hidden="true">U</div>
           <span id="user-display-name" class="user-name">User</span>
         </div>
 
-        <a href="./admin.html" class="btn btn-sm desktop-only" title="Admin Dashboard">
-          <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <a href="./admin.html" class="btn btn-ghost btn-sm desktop-only" title="Open the Admin Dashboard (admin account required)">
+          <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span>Admin</span>
         </a>
 
-        <button id="logout-btn" class="btn btn-sm btn-danger hidden desktop-only" type="button">
-          <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <button id="logout-btn" class="btn btn-danger btn-sm hidden desktop-only" type="button" title="Sign out of your account on this device">
+          <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           <span>Sign Out</span>
         </button>
 
         <button
           id="mobile-menu-open"
-          class="btn btn-icon mobile-menu-btn"
+          class="btn btn-ghost btn-icon mobile-menu-btn"
           type="button"
-          aria-label="Open menu"
+          aria-label="Open navigation menu"
+          title="Menu &amp; categories"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
         >
-          <svg class="icon-svg" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
       </div>
     </div>
   </header>
 
+  <!-- Connection notice (shown if Firebase cannot be reached) -->
+  <div id="offline-banner" class="offline-banner hidden" role="alert">
+    <div class="alert-box alert-warning">
+      <span class="alert-icon" aria-hidden="true">⚠️</span>
+      <span>
+        <strong>Connection problem.</strong> The portal could not reach Firebase. Check your internet connection and
+        <button id="offline-retry-btn" class="link-btn" type="button">reload the page</button>.
+      </span>
+    </div>
+  </div>
+
   <!-- Mobile Slide-out Navigation Drawer -->
-  <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop"></div>
-  <aside id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
-    <div style="display:flex;align-items:center;justify-content:space-between;">
-      <strong style="color:var(--emerald-800);font-size:1.05rem;">Menu &amp; Categories</strong>
-      <button id="mobile-menu-close" class="btn btn-sm" type="button">✕</button>
+  <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
+  <aside id="mobile-drawer" class="mobile-drawer" aria-label="Menu and categories">
+    <div class="drawer-head">
+      <strong class="drawer-title">✦ Menu &amp; Categories</strong>
+      <button id="mobile-menu-close" class="btn btn-sm" type="button" aria-label="Close navigation menu" title="Close menu">
+        ✕ Close
+      </button>
     </div>
 
-    <div id="mobile-user-info" class="glass-subtle hidden" style="padding:0.9rem;">
-      <div style="font-weight:700;" id="mobile-user-name">User</div>
-      <div style="font-size:0.8rem;color:var(--text-muted);" id="mobile-user-email"></div>
+    <div id="mobile-user-info" class="glass-subtle mobile-user-info hidden">
+      <div class="mobile-user-name" id="mobile-user-name">User</div>
+      <div class="mobile-user-email" id="mobile-user-email"></div>
     </div>
 
-    <div id="mobile-category-list" style="display:flex;flex-direction:column;gap:0.45rem;"></div>
+    <nav id="mobile-category-list" class="mobile-category-list" aria-label="Content categories"></nav>
 
-    <hr style="border:none;border-top:1px solid var(--glass-border);" />
+    <hr />
 
-    <a href="./admin.html" class="btn" style="justify-content:flex-start;">
-      <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <a href="./admin.html" class="btn" title="Manage posts, categories and comments (admin account required)">
+      <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
       <span>Admin Dashboard</span>
     </a>
 
-    <button id="mobile-logout-btn" class="btn btn-danger hidden" type="button" style="justify-content:flex-start;">
-      <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    <button id="mobile-logout-btn" class="btn btn-danger hidden" type="button" title="Sign out of your account">
+      <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
       <span>Sign Out</span>
     </button>
   </aside>
@@ -99,15 +127,15 @@
   <!-- Initial Auth Check Loader -->
   <section id="auth-loading" class="loader-wrap" style="min-height:60vh;">
     <div class="spinner" aria-hidden="true"></div>
-    <p>Verifying session...</p>
+    <p>Verifying session…</p>
   </section>
 
-  <!-- Mandatory Split Emerald Authentication Gate -->
+  <!-- Split Manuscript Authentication Gate -->
   <main id="auth-gate" class="auth-gate hidden">
     <div class="auth-shell">
       <div class="auth-showcase">
         <div class="auth-showcase-inner">
-          <div class="auth-bismillah" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+          <div class="auth-bismillah" dir="rtl" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
           <h1 class="auth-showcase-title">Authentic Islamic Knowledge &amp; Duas</h1>
           <p class="auth-showcase-text">
             Verified Arabic text with harakat, clear transliteration, accurate translation, and scholarly explanation upon the Salafi methodology.
@@ -115,19 +143,19 @@
         </div>
         <ul class="auth-feature-list auth-showcase-inner">
           <li>
-            <span class="auth-feature-dot">✓</span>
+            <span class="auth-feature-dot"><span>✓</span></span>
             <span>Crisp Arabic typography with one-click copy</span>
           </li>
           <li>
-            <span class="auth-feature-dot">✓</span>
+            <span class="auth-feature-dot"><span>✓</span></span>
             <span>Referenced from Sahih al-Bukhari, Muslim &amp; Hisn al-Muslim</span>
           </li>
           <li>
-            <span class="auth-feature-dot">✓</span>
+            <span class="auth-feature-dot"><span>✓</span></span>
             <span>Organized across Salat, Zakat, Hajj, Duas &amp; Aqeedah</span>
           </li>
           <li>
-            <span class="auth-feature-dot">✓</span>
+            <span class="auth-feature-dot"><span>✓</span></span>
             <span>Real-time likes, comments &amp; instant sharing</span>
           </li>
         </ul>
@@ -139,11 +167,11 @@
           Sign in or create a free account to explore authentic Duas and rulings.
         </p>
 
-        <div class="auth-tabs" role="tablist">
-          <button id="tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">
+        <div class="auth-tabs" role="tablist" aria-label="Sign in or create account">
+          <button id="tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true" title="Sign in with an existing account">
             Sign In
           </button>
-          <button id="tab-register" class="auth-tab" type="button" role="tab" aria-selected="false">
+          <button id="tab-register" class="auth-tab" type="button" role="tab" aria-selected="false" title="Create a new free account">
             Create Account
           </button>
         </div>
@@ -151,9 +179,9 @@
         <div id="auth-alert" class="alert-box hidden" role="alert"></div>
 
         <!-- Login Form -->
-        <form id="login-form">
+        <form id="login-form" novalidate>
           <div class="form-group">
-            <label class="form-label" for="login-email">Email Address</label>
+            <label class="form-label" for="login-email">Email Address <span class="required-mark">*</span></label>
             <input
               id="login-email"
               class="form-control"
@@ -164,29 +192,43 @@
             />
           </div>
           <div class="form-group">
-            <label class="form-label" for="login-password">Password</label>
-            <input
-              id="login-password"
-              class="form-control"
-              type="password"
-              placeholder="Enter your password"
-              required
-              autocomplete="current-password"
-            />
+            <label class="form-label" for="login-password">Password <span class="required-mark">*</span></label>
+            <div class="password-wrap">
+              <input
+                id="login-password"
+                class="form-control"
+                type="password"
+                placeholder="Enter your password"
+                required
+                autocomplete="current-password"
+              />
+              <button
+                class="password-toggle"
+                type="button"
+                data-password-toggle="login-password"
+                aria-label="Show password"
+                title="Show or hide password"
+              >
+                <svg class="icon-svg icon-svg-sm icon-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-svg icon-svg-sm icon-eye-off hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
           </div>
-          <button id="login-submit-btn" class="btn btn-primary" type="submit" style="width:100%;">
+          <button id="login-submit-btn" class="btn btn-primary" type="submit" style="width:100%;" title="Sign in to your account">
             Sign In
           </button>
           <div class="auth-footer-links">
             <span>Forgot your password?</span>
-            <button id="forgot-password-btn" class="link-btn" type="button">Send Reset Link</button>
+            <button id="forgot-password-btn" class="link-btn" type="button" title="We will email you a password reset link">
+              Send Reset Link
+            </button>
           </div>
         </form>
 
         <!-- Register Form -->
-        <form id="register-form" class="hidden">
+        <form id="register-form" class="hidden" novalidate>
           <div class="form-group">
-            <label class="form-label" for="register-name">Full Name</label>
+            <label class="form-label" for="register-name">Full Name <span class="required-mark">*</span></label>
             <input
               id="register-name"
               class="form-control"
@@ -197,7 +239,7 @@
             />
           </div>
           <div class="form-group">
-            <label class="form-label" for="register-email">Email Address</label>
+            <label class="form-label" for="register-email">Email Address <span class="required-mark">*</span></label>
             <input
               id="register-email"
               class="form-control"
@@ -208,25 +250,41 @@
             />
           </div>
           <div class="form-group">
-            <label class="form-label" for="register-password">Password (min 6 characters)</label>
-            <input
-              id="register-password"
-              class="form-control"
-              type="password"
-              minlength="6"
-              placeholder="Create a strong password"
-              required
-              autocomplete="new-password"
-            />
+            <label class="form-label" for="register-password">Password (min 6 characters) <span class="required-mark">*</span></label>
+            <div class="password-wrap">
+              <input
+                id="register-password"
+                class="form-control"
+                type="password"
+                minlength="6"
+                placeholder="Create a strong password"
+                required
+                autocomplete="new-password"
+              />
+              <button
+                class="password-toggle"
+                type="button"
+                data-password-toggle="register-password"
+                aria-label="Show password"
+                title="Show or hide password"
+              >
+                <svg class="icon-svg icon-svg-sm icon-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-svg icon-svg-sm icon-eye-off hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </button>
+            </div>
+            <div class="field-hint">
+              <span aria-hidden="true">✦</span>
+              <span>Use at least 6 characters — a mix of letters and numbers is stronger.</span>
+            </div>
           </div>
-          <button id="register-submit-btn" class="btn btn-primary" type="submit" style="width:100%;">
+          <button id="register-submit-btn" class="btn btn-primary" type="submit" style="width:100%;" title="Create your free account">
             Create Account
           </button>
         </form>
 
         <div class="auth-divider">or</div>
 
-        <button id="google-signin-btn" class="google-btn" type="button">
+        <button id="google-signin-btn" class="google-btn" type="button" title="Sign in securely with your Google account">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
             <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
@@ -241,7 +299,7 @@
 
   <!-- Authenticated User Portal -->
   <main id="user-portal" class="portal-container hidden">
-    <!-- Rich Emerald Islamic Hero Banner -->
+    <!-- Emerald Mihrab Hero Banner -->
     <section class="hero-banner">
       <div class="hero-content">
         <div class="hero-badge">✦ Quran, Sahih Sunnah &amp; Methodology of the Salaf</div>
@@ -251,15 +309,15 @@
         </p>
       </div>
       <div class="hero-stats">
-        <div class="stat-pill">
+        <div class="stat-pill" title="Total number of published posts">
           <div id="stat-total-posts" class="stat-value">0</div>
           <div class="stat-label">Total Posts</div>
         </div>
-        <div class="stat-pill">
+        <div class="stat-pill" title="Posts matching your current search and category filter">
           <div id="stat-visible-posts" class="stat-value">0</div>
           <div class="stat-label">Showing</div>
         </div>
-        <div class="stat-pill">
+        <div class="stat-pill" title="Number of content categories available">
           <div id="stat-categories-count" class="stat-value">5</div>
           <div class="stat-label">Categories</div>
         </div>
@@ -277,23 +335,24 @@
             id="search-input"
             class="search-input"
             type="search"
-            placeholder="Search by title, pronunciation, translation, or reference..."
+            placeholder="Search by title, pronunciation, translation, or reference…"
             aria-label="Search Duas and articles"
+            autocomplete="off"
           />
-          <button id="search-clear" class="search-clear hidden" type="button" title="Clear search">
+          <button id="search-clear" class="search-clear hidden" type="button" title="Clear search" aria-label="Clear search text">
             ✕
           </button>
         </div>
 
         <div class="toolbar-controls">
-          <div class="font-scale-group" title="Adjust Arabic font size">
+          <div class="font-scale-group" title="Adjust the Arabic font size for comfortable reading">
             <span style="padding-left:0.35rem;">Arabic Size:</span>
-            <button id="ar-font-dec" class="font-scale-btn" type="button" aria-label="Decrease Arabic font">A-</button>
-            <button id="ar-font-reset" class="font-scale-btn" type="button" aria-label="Reset Arabic font">A</button>
-            <button id="ar-font-inc" class="font-scale-btn" type="button" aria-label="Increase Arabic font">A+</button>
+            <button id="ar-font-dec" class="font-scale-btn" type="button" aria-label="Decrease Arabic font size" title="Smaller Arabic text">A−</button>
+            <button id="ar-font-reset" class="font-scale-btn" type="button" aria-label="Reset Arabic font size to default" title="Default Arabic text size">A</button>
+            <button id="ar-font-inc" class="font-scale-btn" type="button" aria-label="Increase Arabic font size" title="Larger Arabic text">A+</button>
           </div>
 
-          <select id="sort-select" class="form-control" style="width:auto;min-width:170px;" aria-label="Sort posts">
+          <select id="sort-select" class="form-control" style="width:auto;min-width:172px;" aria-label="Sort posts" title="Choose how posts are ordered">
             <option value="newest">Newest First</option>
             <option value="popular">Most Liked</option>
             <option value="oldest">Oldest First</option>
@@ -301,8 +360,18 @@
         </div>
       </div>
 
-      <div id="category-pills" class="category-pills" role="navigation" aria-label="Categories">
+      <div id="category-pills" class="category-pills" role="navigation" aria-label="Content categories">
         <!-- Populated dynamically by user-app.js -->
+      </div>
+
+      <div class="kbd-hint" title="Keyboard shortcuts">
+        <span>Tip:</span>
+        <span class="kbd">/</span>
+        <span>or</span>
+        <span class="kbd">Ctrl</span><span>+</span><span class="kbd">K</span>
+        <span>to search ·</span>
+        <span class="kbd">Esc</span>
+        <span>to close dialogs</span>
       </div>
     </section>
 
@@ -310,43 +379,84 @@
     <section id="posts-grid" class="posts-grid" aria-live="polite">
       <div class="loader-wrap" style="grid-column:1 / -1;">
         <div class="spinner" aria-hidden="true"></div>
-        <p>Loading authentic Duas and rulings...</p>
+        <p>Loading authentic Duas and rulings…</p>
       </div>
     </section>
   </main>
 
+  <!-- Ornamental Footer -->
   <footer class="site-footer">
-    © Al-Daua — Authentic Islamic Knowledge &amp; Dua Portal upon the Quran and Sahih Sunnah.
+    <div class="footer-ornament" aria-hidden="true">✦ ✦ ✦</div>
+    <div class="footer-dua" dir="rtl" lang="ar">وَقُل رَّبِّ زِدْنِي عِلْمًا</div>
+    <p>
+      © Al-Daua — Authentic Islamic Knowledge &amp; Dua Portal upon the Quran and Sahih Sunnah.
+    </p>
+    <div class="footer-links">
+      <a href="./index.html" title="Browse Duas and articles">User Portal</a>
+      <span aria-hidden="true">·</span>
+      <a href="./admin.html" title="Manage content (admin account required)">Admin Dashboard</a>
+    </div>
   </footer>
 
-  <!-- Focus Reader Modal -->
+  <!-- Focus Reader Modal — illuminated book spread -->
   <div id="reader-modal-backdrop" class="reader-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reader-modal-title">
     <div class="reader-modal">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;">
+      <div class="reader-modal-head">
         <span id="reader-modal-cat" class="category-badge"></span>
-        <button id="reader-modal-close" class="btn btn-sm" type="button">✕ Close</button>
+        <button id="reader-modal-close" class="btn btn-sm" type="button" title="Close the reader (Esc)" aria-label="Close focus reader">
+          ✕ Close
+        </button>
       </div>
       <h2 id="reader-modal-title" class="card-title" style="font-size:1.45rem;"></h2>
       <div id="reader-modal-body" style="display:flex;flex-direction:column;gap:1rem;"></div>
+      <div class="reader-modal-foot">
+        <button id="reader-prev-btn" class="btn btn-sm" type="button" title="Go to the previous Dua in this list" aria-label="Previous post">
+          <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>Previous</span>
+        </button>
+        <span id="reader-position-label" class="reader-position-label"></span>
+        <button id="reader-next-btn" class="btn btn-sm" type="button" title="Go to the next Dua in this list" aria-label="Next post">
+          <span>Next</span>
+          <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+      </div>
     </div>
   </div>
 
+  <!-- Confirm Dialog (replaces window.confirm) -->
+  <div id="confirm-backdrop" class="confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="confirm-modal">
+      <div id="confirm-icon" class="confirm-icon"><span aria-hidden="true">⚠️</span></div>
+      <h3 id="confirm-title" class="confirm-title">Are you sure?</h3>
+      <p id="confirm-message" class="confirm-message"></p>
+      <div class="confirm-actions">
+        <button id="confirm-cancel-btn" class="btn" type="button" title="Keep everything as it is">Cancel</button>
+        <button id="confirm-ok-btn" class="btn btn-danger" type="button" title="Confirm this action">Yes, continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back-to-top floating button -->
+  <button id="back-to-top" class="back-to-top" type="button" aria-label="Scroll back to top" title="Back to top">
+    <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+  </button>
+
   <!-- Mobile Bottom Navigation Bar -->
   <nav id="mobile-bottom-bar" class="mobile-bottom-bar hidden" aria-label="Mobile bottom navigation">
-    <button class="bottom-nav-item active" data-bottom-cat="all" type="button">
-      <svg class="icon-svg" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <button class="bottom-nav-item active" data-bottom-cat="all" type="button" title="Show all topics">
+      <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       <span>All</span>
     </button>
-    <button class="bottom-nav-item" data-bottom-cat="salat" type="button">
-      <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 2L4 7v13h16V7l-8-5z"/><path d="M9 20v-6a3 3 0 0 1 6 0v6"/></svg>
+    <button class="bottom-nav-item" data-bottom-cat="salat" type="button" title="Browse Salat posts">
+      <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L4 7v13h16V7l-8-5z"/><path d="M9 20v-6a3 3 0 0 1 6 0v6"/></svg>
       <span>Salat</span>
     </button>
-    <button class="bottom-nav-item" data-bottom-cat="authentic-duas" type="button">
-      <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    <button class="bottom-nav-item" data-bottom-cat="authentic-duas" type="button" title="Browse authentic Duas">
+      <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
       <span>Duas</span>
     </button>
-    <button class="bottom-nav-item" id="bottom-search-focus" type="button">
-      <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <button class="bottom-nav-item" id="bottom-search-focus" type="button" title="Jump to the search field">
+      <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <span>Search</span>
     </button>
   </nav>

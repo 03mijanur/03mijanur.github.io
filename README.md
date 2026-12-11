@@ -1,6 +1,36 @@
 # আল-দাওয়াহ (Al-Daua) — Salafi Islamic Knowledge & Authentic Dua Portal
 
-A complete, statically hostable Islamic knowledge and authentic Dua web application following the **Salafi methodology** (Quran, Sahih Sunnah, and the understanding of the Salaf as-Salih). Built with vanilla HTML5, CSS3 (Glassmorphism UI + Arabic/Bengali typography), ES6+ Modules, Firebase Modular SDK v11 (via CDN), and ImgBB image hosting.
+A complete, statically hostable Islamic knowledge and authentic Dua web application following the **Salafi methodology** (Quran, Sahih Sunnah, and the understanding of the Salaf as-Salih). Built with vanilla HTML5, CSS3, ES6+ Modules, Firebase Modular SDK v11 (via CDN), and ImgBB image hosting.
+
+## ✦ v2 — Professional Islamic Redesign (what changed)
+
+The whole visual layer was rebuilt as a **professional Islamic design system** — warm manuscript ivory, deep emerald, antique gold, eight-pointed star (Khatam) lattices, mihrab-arch ornaments and Amiri calligraphy — while **every existing feature, Firestore data structure and Security Rule stays 100% compatible** (same collections, same document fields, same IDs).
+
+**New design highlights**
+- Emerald header with gold trim and a scalloped mihrab frieze; gold scroll-progress hairline.
+- Manuscript-style Dua cards: star medallion, gold hairline frame, cream Arabic box with ﴿ ﴾ corner ornaments, emerald pronunciation strip, gold meaning strip, chain-of-narration reference badge.
+- Light **and** dark themes tuned for the new palette (auto-detects system preference).
+- Fully responsive: phone bottom navigation, slide-out drawer, tablet and desktop layouts.
+
+**New features / functions**
+| Feature | Where |
+| --- | --- |
+| Password show/hide toggle (eye button) on all password fields | Sign-in, Register, Admin sign-in |
+| Styled confirm dialogs (replaces browser `window.confirm`) for deleting posts, comments, categories and for the sample loader | User portal + Admin |
+| Previous / Next navigation + position indicator inside the Focus Reader | Reader modal |
+| Copy buttons flash a green "Copied!" state | All copy actions |
+| Every action button shows a real spinner loading state | Sign in/out, register, Google sign-in, publish, seed, all deletes |
+| Live character counter (0/1000) in the comment field | Comments |
+| Relative timestamps ("5 min ago", full date on hover) | Posts, comments, admin lists |
+| Keyboard shortcuts: `/` or `Ctrl+K` focus search, `Esc` closes dialogs/drawer | User portal |
+| Back-to-top floating button | Both pages |
+| Drag & drop image upload onto the ImgBB drop zone | Admin post form |
+| Auto slug suggestion for new category IDs | Admin category form |
+| Animated stat counters + "View" button for each admin post | Admin hero / post list |
+| Offline watchdog: after 10 s without a Firebase answer, a retry banner appears instead of an endless spinner | Both pages |
+| Iconified, dismissible toast notifications (success / error / warning / info) | Both pages |
+
+**Nothing was removed** — all original functionality (auth, real-time posts, votes, comments, search, sort, Arabic font scale, share to WhatsApp/Facebook/native, ImgBB uploads, CRUD, category manager, moderation, sample seeder, deep links `?post=…`) is intact.
 
 ---
 
@@ -11,11 +41,11 @@ A complete, statically hostable Islamic knowledge and authentic Dua web applicat
 ├── index.html             # Main User Portal (Auth gate, 3-part Dua cards, search, votes, comments, share)
 ├── admin.html             # Protected Admin Dashboard (CRUD, ImgBB upload, categories, comment moderation)
 ├── css/
-│   └── style.css          # Glassmorphism styles, Light/Dark mode, Arabic & Bengali typography, responsive layout
+│   └── style.css          # Professional Islamic design system, Light/Dark mode, responsive layout
 ├── js/
-│   ├── firebase-config.js # Firebase Modular SDK init, ImgBB API key, default categories & UI helpers
+│   ├── firebase-config.js # Firebase Modular SDK init, ImgBB API key, shared UI toolkit & default categories
 │   ├── user-app.js        # User authentication, real-time posts/votes/comments, category filter & search
-│   └── admin-app.js       # Admin verification, CRUD forms, ImgBB XHR progress upload, sample seeder
+│   └── admin-app.js       # Admin verification, CRUD forms, ImgBB drop-zone upload, sample seeder
 └── README.md              # Setup guide, Firestore Security Rules & GitHub Pages deployment
 ```
 
@@ -38,6 +68,8 @@ A complete, statically hostable Islamic knowledge and authentic Dua web applicat
 Your `firebaseConfig` and `IMGBB_API_KEY` are already configured in `js/firebase-config.js`. If you ever switch projects or rotate keys, edit the clearly marked sections in `js/firebase-config.js`:
 - `export const firebaseConfig = { ... };`
 - `export const IMGBB_API_KEY = "YOUR_IMGBB_API_KEY";`
+
+> ⚠️ **Security note:** Firebase Web API keys are safe to expose (access is controlled by Firestore Security Rules), but your **ImgBB API key is NOT** — anyone who finds it can upload images to your ImgBB account. If this repository is public, rotate the ImgBB key regularly at <https://api.imgbb.com/>.
 
 ---
 
@@ -124,6 +156,7 @@ Because `admins` writes are locked from client apps for maximum security:
 ## 🖼️ 4. ImgBB Image Upload Setup
 
 - `admin.html` uploads images directly from the browser to `https://api.imgbb.com/1/upload` using `IMGBB_API_KEY` in `js/firebase-config.js`.
+- You can now **drag & drop** an image onto the drop zone, or click **Choose Image**.
 - No Firebase Storage billing plan is required.
 - You can get or manage your API key at [https://api.imgbb.com/](https://api.imgbb.com/).
 
@@ -153,4 +186,3 @@ python -m http.server 5500
 # or VS Code "Live Server" extension
 ```
 Then open `http://localhost:5500/index.html` and `http://localhost:5500/admin.html`.
-

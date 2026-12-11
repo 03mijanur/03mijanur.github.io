@@ -1,110 +1,178 @@
 /* ==========================================================================
-   Al-Daua | Luxury Emerald & Glassmorphism Islamic Knowledge Portal
-   Professional Design System — Rich Forest & Emerald Green + Gold Accents
+   AL-DAUa — Professional Islamic Design System
+   "Al-Daw' wal-Hikmah" — Light of Emerald & Antique Gold
+   --------------------------------------------------------------------------
+   A refined, publication-grade visual language for an authentic Salafi
+   knowledge portal. Built on: warm ivory manuscript paper, deep emerald
+   (the colour of the Prophet's ﷺ banner), antique gold ornamentation,
+   eight-pointed star (Khatam) geometric lattices, and mihrab-arch motifs.
+   Fully responsive, light + dark themes, reduced-motion friendly.
    ========================================================================== */
 
+/* ==========================================================================
+   1. Design Tokens — LIGHT THEME (Manuscript Ivory)
+   ========================================================================== */
 :root {
-  /* Light Mode — Lush Emerald, Soft Sage & Crisp Glass */
-  --bg-base: #eaf6ef;
-  --bg-surface: #f4fbf7;
-  --bg-mesh-1: rgba(5, 150, 105, 0.16);
-  --bg-mesh-2: rgba(4, 120, 87, 0.14);
-  --bg-mesh-3: rgba(201, 154, 46, 0.12);
+  /* Canvas */
+  --bg-base: #f3edde;
+  --bg-surface: #fcf9f0;
+  --bg-mesh-1: rgba(13, 122, 79, 0.13);
+  --bg-mesh-2: rgba(169, 127, 24, 0.12);
+  --bg-mesh-3: rgba(10, 94, 61, 0.10);
 
-  --glass-bg: rgba(255, 255, 255, 0.78);
-  --glass-bg-strong: rgba(255, 255, 255, 0.92);
-  --glass-bg-subtle: rgba(236, 253, 245, 0.72);
-  --glass-emerald: rgba(6, 78, 59, 0.05);
-  --glass-border: rgba(5, 150, 105, 0.16);
-  --glass-border-strong: rgba(4, 120, 87, 0.28);
-  --glass-border-gold: rgba(201, 154, 46, 0.38);
+  /* Glass surfaces */
+  --glass-bg: rgba(255, 253, 244, 0.82);
+  --glass-bg-strong: rgba(255, 253, 244, 0.94);
+  --glass-bg-subtle: rgba(250, 245, 230, 0.68);
+  --glass-emerald: rgba(13, 122, 79, 0.06);
+  --glass-border: rgba(169, 127, 24, 0.28);
+  --glass-border-strong: rgba(10, 94, 61, 0.30);
+  --glass-border-gold: rgba(169, 127, 24, 0.45);
+  --glass-blur: blur(18px);
 
-  --shadow-sm: 0 2px 8px rgba(4, 57, 39, 0.05);
-  --shadow-md: 0 12px 32px -8px rgba(4, 57, 39, 0.12), 0 4px 12px rgba(4, 57, 39, 0.05);
-  --shadow-lg: 0 24px 48px -12px rgba(4, 57, 39, 0.18);
-  --glass-blur: blur(20px);
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(28, 50, 38, 0.06);
+  --shadow-md: 0 14px 34px -10px rgba(28, 50, 38, 0.16), 0 4px 12px rgba(28, 50, 38, 0.05);
+  --shadow-lg: 0 28px 60px -14px rgba(28, 50, 38, 0.24);
+  --shadow-gold: 0 10px 26px -8px rgba(169, 127, 24, 0.35);
 
-  --emerald-950: #022c22;
-  --emerald-900: #043927;
-  --emerald-800: #064e3b;
-  --emerald-700: #047857;
-  --emerald-600: #059669;
-  --emerald-500: #10b981;
-  --emerald-200: #a7f3d0;
-  --emerald-100: #d1fae5;
-  --emerald-50: #ecfdf5;
+  /* Emerald scale */
+  --emerald-950: #04291c;
+  --emerald-900: #053a28;
+  --emerald-800: #07492f;
+  --emerald-700: #0a5e3d;
+  --emerald-600: #0d7a4f;
+  --emerald-500: #149a63;
+  --emerald-400: #2fb57f;
+  --emerald-200: #b5ead0;
+  --emerald-100: #ddf3e6;
+  --emerald-50: #eefaf3;
 
-  --gold-600: #b47b14;
-  --gold-500: #c99a2e;
-  --gold-400: #eab308;
-  --gold-soft: rgba(201, 154, 46, 0.13);
+  /* Antique gold scale */
+  --gold-700: #8f6a14;
+  --gold-600: #a97f18;
+  --gold-500: #c9a227;
+  --gold-400: #dfbe55;
+  --gold-soft: rgba(201, 162, 39, 0.14);
+  --gold-line: rgba(169, 127, 24, 0.38);
 
-  --text-primary: #07241a;
-  --text-secondary: #23493b;
-  --text-muted: #52786a;
-  --text-arabic: #032b1e;
+  /* Fixed deep-emerald surfaces — identical in BOTH themes. These are used for
+     header / hero / showcase / primary-button gradients so the dark theme's
+     bright text-accent emeralds never leak into brand surfaces. */
+  --surface-deep-1: #04291c;
+  --surface-deep-2: #053a28;
+  --surface-deep-3: #0a5e3d;
+  --surface-deep-4: #0d7a4f;
+  --surface-deep-5: #128a5b;
 
-  --danger: #dc2626;
-  --danger-bg: rgba(220, 38, 38, 0.1);
-  --success: #059669;
-  --success-bg: rgba(5, 150, 105, 0.12);
+  /* Manuscript cream (Arabic boxes) */
+  --cream: #fffcf0;
+  --cream-deep: #faf4e2;
 
+  /* Text */
+  --text-primary: #0c2318;
+  --text-secondary: #2c4a3a;
+  --text-muted: #64796c;
+  --text-arabic: #082e1e;
+  --text-on-dark: #f6efdd;
+  --text-on-dark-muted: #a9cdb8;
+
+  /* Status */
+  --danger: #b3261e;
+  --danger-bg: rgba(179, 38, 30, 0.10);
+  --success: #0d7a4f;
+  --success-bg: rgba(13, 122, 79, 0.12);
+  --warning: #a97f18;
+  --warning-bg: rgba(201, 162, 39, 0.16);
+  --info: #0d7a4f;
+  --info-bg: rgba(13, 122, 79, 0.10);
+
+  /* Radii */
+  --radius-xs: 7px;
   --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
-  --radius-xl: 28px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
   --radius-pill: 999px;
 
-  --font-bn: "Plus Jakarta Sans", "Inter", "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
-  --font-ar: "Amiri", "Scheherazade New", "Noto Naskh Arabic", serif;
+  /* Typography */
+  --font-ui: "Plus Jakarta Sans", "Inter", "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ar: "Amiri", "Scheherazade New", "Noto Naskh Arabic", "Traditional Arabic", serif;
+
+  /* Motion & misc */
   --ar-scale: 1;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-}
+  --ring: 0 0 0 3px rgba(201, 162, 39, 0.35);
 
-[data-theme="dark"] {
-  --bg-base: #02120c;
-  --bg-surface: #051c14;
-  --bg-mesh-1: rgba(16, 185, 129, 0.14);
-  --bg-mesh-2: rgba(5, 150, 105, 0.14);
-  --bg-mesh-3: rgba(234, 179, 8, 0.09);
-
-  --glass-bg: rgba(7, 30, 22, 0.78);
-  --glass-bg-strong: rgba(9, 38, 28, 0.92);
-  --glass-bg-subtle: rgba(5, 24, 17, 0.76);
-  --glass-emerald: rgba(16, 185, 129, 0.07);
-  --glass-border: rgba(52, 211, 153, 0.16);
-  --glass-border-strong: rgba(52, 211, 153, 0.3);
-  --glass-border-gold: rgba(234, 179, 8, 0.34);
-
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 16px 40px -10px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 24px 56px -12px rgba(0, 0, 0, 0.7);
-
-  --emerald-950: #022c22;
-  --emerald-900: #6ee7b7;
-  --emerald-800: #34d399;
-  --emerald-700: #10b981;
-  --emerald-600: #10b981;
-  --emerald-100: rgba(16, 185, 129, 0.16);
-  --emerald-50: rgba(16, 185, 129, 0.1);
-
-  --gold-600: #fbbf24;
-  --gold-500: #eab308;
-  --gold-soft: rgba(234, 179, 8, 0.13);
-
-  --text-primary: #ecfdf5;
-  --text-secondary: #b9e2d2;
-  --text-muted: #7da898;
-  --text-arabic: #f0fdf4;
-
-  --danger: #f87171;
-  --danger-bg: rgba(248, 113, 113, 0.14);
-  --success: #34d399;
-  --success-bg: rgba(52, 211, 153, 0.14);
+  /* Islamic geometric patterns (inline SVG tiles, hand-drawn Khatam star lattice) */
+  --pattern-star-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='none' stroke='%23a97f18' stroke-width='1.1'%3E%3Cpath d='M42 10l7.5 24.5L74 42l-24.5 7.5L42 74l-7.5-24.5L10 42l24.5-7.5z'/%3E%3Crect x='33' y='33' width='18' height='18'/%3E%3Ccircle cx='42' cy='42' r='7.5'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-star-emerald: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='none' stroke='%230a5e3d' stroke-width='1.1'%3E%3Cpath d='M42 10l7.5 24.5L74 42l-24.5 7.5L42 74l-7.5-24.5L10 42l24.5-7.5z'/%3E%3Crect x='33' y='33' width='18' height='18'/%3E%3Ccircle cx='42' cy='42' r='7.5'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-frieze: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cg fill='none' stroke='%23c9a227' stroke-width='1.4'%3E%3Cpath d='M0 14c6-9 12-9 18 0c6-9 12-9 18 0'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 /* ==========================================================================
-   Base & Reset
+   2. Design Tokens — DARK THEME (Night Garden)
+   ========================================================================== */
+[data-theme="dark"] {
+  --bg-base: #030f0a;
+  --bg-surface: #071a11;
+  --bg-mesh-1: rgba(20, 154, 99, 0.14);
+  --bg-mesh-2: rgba(201, 162, 39, 0.10);
+  --bg-mesh-3: rgba(47, 181, 127, 0.10);
+
+  --glass-bg: rgba(8, 30, 20, 0.80);
+  --glass-bg-strong: rgba(10, 38, 26, 0.94);
+  --glass-bg-subtle: rgba(7, 26, 17, 0.72);
+  --glass-emerald: rgba(47, 181, 127, 0.07);
+  --glass-border: rgba(223, 190, 85, 0.22);
+  --glass-border-strong: rgba(47, 181, 127, 0.30);
+  --glass-border-gold: rgba(223, 190, 85, 0.38);
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 16px 40px -10px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 28px 60px -14px rgba(0, 0, 0, 0.7);
+  --shadow-gold: 0 10px 26px -8px rgba(223, 190, 85, 0.22);
+
+  --emerald-950: #04291c;
+  --emerald-900: #6ee7b7;
+  --emerald-800: #35d99c;
+  --emerald-700: #2fb57f;
+  --emerald-600: #2fb57f;
+  --emerald-500: #2fb57f;
+  --emerald-400: #55d3a0;
+  --emerald-200: rgba(53, 217, 156, 0.22);
+  --emerald-100: rgba(53, 217, 156, 0.14);
+  --emerald-50: rgba(53, 217, 156, 0.09);
+
+  --gold-700: #f2cd6e;
+  --gold-600: #ecc558;
+  --gold-500: #dfbe55;
+  --gold-400: #f2cd6e;
+  --gold-soft: rgba(223, 190, 85, 0.14);
+  --gold-line: rgba(223, 190, 85, 0.4);
+
+  --cream: rgba(255, 252, 240, 0.05);
+  --cream-deep: rgba(255, 252, 240, 0.08);
+
+  --text-primary: #eef8f0;
+  --text-secondary: #b7ddc9;
+  --text-muted: #7ea694;
+  --text-arabic: #f4f9e8;
+  --text-on-dark: #f6efdd;
+  --text-on-dark-muted: #a9cdb8;
+
+  --danger: #ff8f88;
+  --danger-bg: rgba(255, 143, 136, 0.13);
+  --success: #35d99c;
+  --success-bg: rgba(53, 217, 156, 0.13);
+  --warning: #ecc558;
+  --warning-bg: rgba(223, 190, 85, 0.15);
+  --info: #35d99c;
+  --info-bg: rgba(53, 217, 156, 0.12);
+}
+
+/* ==========================================================================
+   3. Base, Reset & Ambient Background
    ========================================================================== */
 *,
 *::before,
@@ -120,46 +188,69 @@ html {
 }
 
 body {
-  font-family: var(--font-bn);
+  font-family: var(--font-ui);
   color: var(--text-primary);
   background-color: var(--bg-base);
   background-image:
-    radial-gradient(at 8% 10%, var(--bg-mesh-1) 0px, transparent 48%),
-    radial-gradient(at 92% 12%, var(--bg-mesh-2) 0px, transparent 44%),
-    radial-gradient(at 50% 90%, var(--bg-mesh-3) 0px, transparent 50%);
+    radial-gradient(at 6% 8%, var(--bg-mesh-1) 0px, transparent 46%),
+    radial-gradient(at 94% 10%, var(--bg-mesh-2) 0px, transparent 42%),
+    radial-gradient(at 50% 96%, var(--bg-mesh-3) 0px, transparent 50%);
   background-attachment: fixed;
   min-height: 100vh;
   line-height: 1.65;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-/* Subtle Islamic Geometric Lattice Background */
+/* Khatam (eight-pointed star) lattice — a whisper of geometry on the paper */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: -1;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23047857' stroke-width='1'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Ccircle cx='32' cy='32' r='10'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 64px 64px;
+  opacity: 0.05;
+  background-image: var(--pattern-star-gold);
+  background-size: 84px 84px;
 }
 
-/* Custom Green Scrollbar */
+/* Gold scroll progress hairline under the header */
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  z-index: 70;
+  background: linear-gradient(90deg, var(--gold-600), var(--gold-400), var(--emerald-500));
+  box-shadow: 0 0 8px rgba(201, 162, 39, 0.6);
+  transition: width 0.12s linear;
+  pointer-events: none;
+}
+
+/* Custom emerald-gold scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(5, 150, 105, 0.28);
+  background: linear-gradient(180deg, var(--gold-500), var(--emerald-600));
   border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(5, 150, 105, 0.5);
+  background: linear-gradient(180deg, var(--gold-600), var(--emerald-700));
+  background-clip: padding-box;
+}
+
+::selection {
+  background: rgba(201, 162, 39, 0.30);
+  color: var(--text-primary);
 }
 
 a {
@@ -180,8 +271,19 @@ img {
   display: block;
 }
 
+hr {
+  border: none;
+  border-top: 1px solid var(--glass-border);
+}
+
 .hidden {
   display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-500);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .icon-svg {
@@ -200,8 +302,22 @@ img {
   height: 15px;
 }
 
+/* Filled brand icons (WhatsApp, Facebook, Google) */
+.icon-fill {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  fill: currentColor;
+  stroke: none;
+}
+
+.icon-fill-sm {
+  width: 14px;
+  height: 14px;
+}
+
 /* ==========================================================================
-   Glass Surfaces
+   4. Ornamental Surfaces — Glass Cards with Gold Hairline Frames
    ========================================================================== */
 .glass-card {
   background: var(--glass-bg);
@@ -209,8 +325,12 @@ img {
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md), inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  transition: transform 0.28s var(--ease), border-color 0.28s var(--ease), box-shadow 0.28s var(--ease);
+}
+
+[data-theme="dark"] .glass-card {
   box-shadow: var(--shadow-md);
-  transition: transform 0.25s var(--ease), border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
 }
 
 .glass-subtle {
@@ -221,24 +341,57 @@ img {
   border-radius: var(--radius-md);
 }
 
+/* Ornamental divider: line ✦ line */
+.ornament-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--gold-600);
+  font-size: 0.85rem;
+  letter-spacing: 0.4em;
+}
+.ornament-divider::before,
+.ornament-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-line));
+}
+.ornament-divider::after {
+  background: linear-gradient(90deg, var(--gold-line), transparent);
+}
+
 /* ==========================================================================
-   Top Sticky Navigation Header
+   5. Top Navigation Header — Solid Emerald Bar with Gold Trim
    ========================================================================== */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--glass-bg-strong);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border-bottom: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-sm);
+  background: linear-gradient(180deg, var(--surface-deep-1) 0%, var(--surface-deep-2) 100%);
+  border-bottom: 1px solid rgba(201, 162, 39, 0.5);
+  box-shadow: 0 6px 24px -6px rgba(4, 41, 28, 0.5);
+}
+
+/* Scalloped mihrab frieze under the header edge */
+.site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 8px;
+  background-image: var(--pattern-frieze);
+  background-size: 36px 14px;
+  background-position: center bottom;
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 .header-inner {
   max-width: 1320px;
   margin: 0 auto;
-  padding: 0.72rem 1.35rem;
+  padding: 0.66rem 1.35rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -248,21 +401,34 @@ img {
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.8rem;
   min-width: 0;
 }
 
+/* Brand emblem: gold-ringed octagram badge */
 .brand-emblem {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #022c22 0%, #047857 100%);
-  color: #fde68a;
-  border: 1px solid rgba(234, 179, 8, 0.45);
-  box-shadow: 0 8px 20px -4px rgba(4, 120, 87, 0.4);
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.22), transparent 42%),
+    linear-gradient(140deg, #053a28 0%, #0a5e3d 100%);
+  color: #ecd28a;
+  border: 1px solid rgba(201, 162, 39, 0.65);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 18px -4px rgba(4, 41, 28, 0.55);
   flex-shrink: 0;
+  position: relative;
+}
+
+.brand-emblem::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 10px;
+  border: 1px dashed rgba(236, 210, 138, 0.35);
+  pointer-events: none;
 }
 
 .brand-text {
@@ -270,19 +436,19 @@ img {
 }
 
 .brand-title {
-  font-size: 1.18rem;
-  font-weight: 700;
+  font-size: 1.2rem;
+  font-weight: 800;
   line-height: 1.2;
-  color: var(--emerald-800);
-  letter-spacing: -0.01em;
+  color: #f3e8c8;
+  letter-spacing: 0.01em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .brand-subtitle {
-  font-size: 0.76rem;
-  color: var(--text-muted);
+  font-size: 0.74rem;
+  color: #9fc6b2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -295,32 +461,34 @@ img {
   flex-shrink: 0;
 }
 
+/* User chip — glass pill on the dark bar */
 .user-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.28rem 0.8rem 0.28rem 0.32rem;
+  padding: 0.26rem 0.85rem 0.26rem 0.3rem;
   border-radius: var(--radius-pill);
-  background: var(--glass-bg-subtle);
-  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(201, 162, 39, 0.4);
   font-size: 0.85rem;
   font-weight: 600;
-  max-width: 210px;
+  color: var(--text-on-dark);
+  max-width: 220px;
 }
 
 .user-avatar {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #047857, #059669);
-  color: #ffffff;
+  background: linear-gradient(135deg, #0a5e3d, #149a63);
+  color: #f6efdd;
   display: grid;
   place-items: center;
   font-weight: 700;
   font-size: 0.8rem;
   overflow: hidden;
   flex-shrink: 0;
-  border: 1.5px solid rgba(201, 154, 46, 0.5);
+  border: 1.5px solid rgba(201, 162, 39, 0.6);
 }
 
 .user-avatar img {
@@ -336,77 +504,126 @@ img {
 }
 
 /* ==========================================================================
-   Buttons
+   6. Buttons — Layered Emerald & Gold System
+      Every button: icon + label + tooltip + hover + focus ring + loading state
    ========================================================================== */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 0.54rem 1.05rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--glass-border);
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border-strong);
   background: var(--glass-bg-strong);
   color: var(--text-primary);
   font-size: 0.88rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: all 0.22s var(--ease);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease),
+    border-color 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
   white-space: nowrap;
+  position: relative;
+  user-select: none;
 }
 
 .btn:hover:not(:disabled) {
   transform: translateY(-1px);
-  border-color: var(--emerald-600);
-  box-shadow: 0 6px 18px -4px rgba(5, 150, 105, 0.22);
+  border-color: var(--gold-500);
+  box-shadow: 0 8px 20px -6px rgba(10, 94, 61, 0.3), var(--shadow-gold);
 }
 
 .btn:active:not(:disabled) {
-  transform: translateY(0);
+  transform: translateY(0) scale(0.985);
 }
 
 .btn:disabled {
-  opacity: 0.58;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
+.btn:focus-visible {
+  outline: 2px solid var(--gold-500);
+  outline-offset: 2px;
+}
+
+/* Primary — deep emerald gradient with a gold inner ring */
 .btn-primary {
-  background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: 0 8px 20px -6px rgba(4, 120, 87, 0.5);
+  background: linear-gradient(140deg, var(--surface-deep-2) 0%, var(--surface-deep-4) 100%);
+  color: #f6efdd;
+  border-color: rgba(201, 162, 39, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 8px 20px -6px rgba(10, 94, 61, 0.5);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #047857 0%, #10b981 100%);
-  border-color: rgba(234, 179, 8, 0.5);
-  box-shadow: 0 10px 24px -6px rgba(5, 150, 105, 0.55);
+  background: linear-gradient(140deg, var(--surface-deep-3) 0%, var(--surface-deep-5) 100%);
+  border-color: var(--gold-400);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 12px 26px -6px rgba(10, 94, 61, 0.55);
 }
 
+/* Gold — for the most sacred / celebratory actions */
 .btn-gold {
-  background: linear-gradient(135deg, #9a6b13 0%, #c99a2e 100%);
-  color: #ffffff;
-  border-color: rgba(254, 243, 199, 0.35);
+  background: linear-gradient(140deg, #9a7414 0%, #c9a227 100%);
+  color: #fffaf0;
+  border-color: rgba(255, 243, 199, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), var(--shadow-gold);
 }
 
+.btn-gold:hover:not(:disabled) {
+  background: linear-gradient(140deg, #b4881c 0%, #dfbe55 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 12px 28px -8px rgba(169, 127, 24, 0.5);
+}
+
+/* Danger — refined crimson, not aggressive */
 .btn-danger {
   background: var(--danger-bg);
   color: var(--danger);
-  border-color: rgba(220, 38, 38, 0.24);
+  border-color: rgba(179, 38, 30, 0.3);
 }
 
 .btn-danger:hover:not(:disabled) {
+  background: var(--danger);
+  color: #fff;
   border-color: var(--danger);
-  box-shadow: 0 6px 14px -4px rgba(220, 38, 38, 0.25);
+  box-shadow: 0 8px 18px -6px rgba(179, 38, 30, 0.4);
+}
+
+/* Ghost — quiet tertiary action (dark bar contexts) */
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-on-dark);
+  border-color: rgba(201, 162, 39, 0.35);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: var(--gold-400);
 }
 
 .btn-sm {
-  padding: 0.38rem 0.8rem;
+  padding: 0.4rem 0.82rem;
   font-size: 0.81rem;
+  border-radius: var(--radius-sm);
 }
 
 .btn-icon {
-  padding: 0.48rem 0.68rem;
+  padding: 0.48rem 0.62rem;
+}
+
+/* Loading state — spinner injected by setButtonLoading() */
+.btn-spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+.btn:not(.btn-primary):not(.btn-gold):not(.btn-danger) .btn-spinner {
+  border-color: rgba(10, 94, 61, 0.25);
+  border-top-color: var(--surface-deep-3);
 }
 
 .mobile-menu-btn {
@@ -414,19 +631,192 @@ img {
 }
 
 /* ==========================================================================
-   Professional Split Auth Gate
+   7. Forms — Labelled, Hinted, Focus-Glowing
+   ========================================================================== */
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 0.38rem;
+  letter-spacing: 0.01em;
+}
+
+.form-label .required-mark {
+  color: var(--gold-600);
+  margin-left: 0.2rem;
+}
+
+.field-hint {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 0.32rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.72rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border-strong);
+  background: var(--glass-bg-strong);
+  font-size: 0.94rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+  opacity: 0.75;
+}
+
+.form-control:focus {
+  border-color: var(--gold-500);
+  box-shadow: var(--ring);
+  background: var(--cream);
+}
+
+[data-theme="dark"] .form-control:focus {
+  background: rgba(255, 252, 240, 0.04);
+}
+
+textarea.form-control {
+  resize: vertical;
+  min-height: 92px;
+  line-height: 1.7;
+}
+
+/* Select — custom gold chevron */
+select.form-control {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a97f18' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  padding-right: 2.4rem;
+  cursor: pointer;
+}
+
+/* Password field with visibility toggle */
+.password-wrap {
+  position: relative;
+}
+
+.password-wrap .form-control {
+  padding-right: 2.9rem;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 0.55rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-xs);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.password-toggle:hover {
+  color: var(--emerald-700);
+  background: var(--emerald-50);
+}
+
+/* Character counter (comments & inputs) */
+.char-counter {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-align: right;
+  margin-top: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.char-counter.limit {
+  color: var(--warning);
+  font-weight: 700;
+}
+
+.char-counter.exceeded {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   8. Alerts & Inline Notices
+   ========================================================================== */
+.alert-box {
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.87rem;
+  font-weight: 600;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.alert-box .alert-icon {
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+}
+
+.alert-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: rgba(179, 38, 30, 0.3);
+}
+
+.alert-success {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: rgba(13, 122, 79, 0.32);
+}
+
+.alert-warning {
+  background: var(--warning-bg);
+  color: var(--gold-700);
+  border-color: rgba(169, 127, 24, 0.4);
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  background: var(--gold-soft);
+  border: 1px solid var(--glass-border);
+  border-radius: 5px;
+  padding: 0.08em 0.4em;
+  color: var(--gold-700);
+  word-break: break-all;
+}
+
+/* ==========================================================================
+   9. Authentication Gate — Split Manuscript Panel with Mihrab Arch
    ========================================================================== */
 .auth-gate {
-  min-height: calc(100vh - 76px);
+  min-height: calc(100vh - 82px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1rem 4rem;
+  padding: 2.25rem 1rem 4rem;
 }
 
 .auth-shell {
   width: 100%;
-  max-width: 920px;
+  max-width: 940px;
   display: grid;
   grid-template-columns: 1fr 1.08fr;
   overflow: hidden;
@@ -434,14 +824,17 @@ img {
   background: var(--glass-bg-strong);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border-strong);
+  border: 1px solid var(--glass-border-gold);
   box-shadow: var(--shadow-lg);
 }
 
+/* Left showcase — deep emerald panel with arch lattice & gold inner frame */
 .auth-showcase {
-  background: linear-gradient(155deg, #022c22 0%, #064e3b 52%, #047857 100%);
-  color: #ecfdf5;
-  padding: 2.5rem 2rem;
+  background:
+    radial-gradient(circle at 85% 8%, rgba(201, 162, 39, 0.16), transparent 42%),
+    linear-gradient(158deg, var(--surface-deep-1) 0%, var(--surface-deep-2) 58%, var(--surface-deep-3) 100%);
+  color: var(--text-on-dark);
+  padding: 2.5rem 2.1rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -453,9 +846,27 @@ img {
   content: "";
   position: absolute;
   inset: 0;
-  opacity: 0.08;
-  background-image: url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23fde68a' stroke-width='1'%3E%3Cpath d='M36 6L44 28L66 36L44 44L36 66L28 44L6 36L28 28Z'/%3E%3Ccircle cx='36' cy='36' r='12'/%3E%3C/g%3E%3C/svg%3E");
+  opacity: 0.14;
+  background-image: var(--pattern-star-gold);
+  background-size: 72px 72px;
   pointer-events: none;
+  filter: sepia(0.4) brightness(1.6);
+}
+
+/* Gold inner frame with corner ornaments */
+.auth-showcase::after {
+  content: "✦";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: var(--radius-lg);
+  pointer-events: none;
+  color: rgba(236, 210, 138, 0.75);
+  display: grid;
+  place-items: end center;
+  font-size: 1.05rem;
+  line-height: 0;
+  padding-bottom: 8px;
 }
 
 .auth-showcase-inner {
@@ -463,55 +874,67 @@ img {
   z-index: 1;
 }
 
+/* Bismillah in luminous gold calligraphy */
 .auth-bismillah {
   font-family: var(--font-ar);
-  font-size: 1.75rem;
-  line-height: 2;
-  color: #fde68a;
-  margin-bottom: 0.75rem;
+  font-size: 1.9rem;
+  line-height: 2.1;
+  color: #ecd28a;
+  margin-bottom: 0.6rem;
+  text-shadow: 0 2px 18px rgba(201, 162, 39, 0.35);
 }
 
 .auth-showcase-title {
-  font-size: 1.6rem;
-  font-weight: 700;
+  font-size: 1.62rem;
+  font-weight: 800;
   line-height: 1.35;
   color: #ffffff;
-  margin-bottom: 0.65rem;
+  margin-bottom: 0.6rem;
 }
 
 .auth-showcase-text {
-  font-size: 0.94rem;
-  color: #a7f3d0;
+  font-size: 0.93rem;
+  color: var(--text-on-dark-muted);
   margin-bottom: 1.5rem;
+  line-height: 1.75;
 }
 
 .auth-feature-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.72rem;
   font-size: 0.88rem;
-  color: #d1fae5;
+  color: #d7f3e4;
 }
 
 .auth-feature-list li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.6rem;
 }
 
+/* Feature dot — octagram spark */
 .auth-feature-dot {
   width: 22px;
   height: 22px;
-  border-radius: 50%;
-  background: rgba(253, 230, 138, 0.16);
-  color: #fde68a;
+  border-radius: 7px;
+  transform: rotate(45deg);
+  background: rgba(201, 162, 39, 0.18);
+  border: 1px solid rgba(201, 162, 39, 0.5);
+  color: #ecd28a;
   display: grid;
   place-items: center;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   flex-shrink: 0;
+  margin-top: 0.1rem;
 }
 
+.auth-feature-dot > * {
+  transform: rotate(-45deg);
+}
+
+/* Right card — the form */
 .auth-card {
   width: 100%;
   max-width: 480px;
@@ -520,10 +943,10 @@ img {
 }
 
 .auth-heading {
-  font-size: 1.4rem;
-  font-weight: 700;
+  font-size: 1.42rem;
+  font-weight: 800;
   color: var(--emerald-800);
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.3rem;
 }
 
 .auth-subheading {
@@ -532,66 +955,39 @@ img {
   margin-bottom: 1.35rem;
 }
 
+/* Segmented tabs */
 .auth-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.45rem;
-  padding: 0.35rem;
+  gap: 0.4rem;
+  padding: 0.32rem;
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-md);
   margin-bottom: 1.25rem;
 }
 
 .auth-tab {
-  padding: 0.54rem;
-  border: none;
-  border-radius: var(--radius-pill);
+  padding: 0.56rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   background: transparent;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.9rem;
   cursor: pointer;
   color: var(--text-muted);
-  transition: all 0.2s var(--ease);
+  transition: all 0.22s var(--ease);
+}
+
+.auth-tab:hover {
+  color: var(--emerald-700);
 }
 
 .auth-tab.active {
-  background: linear-gradient(135deg, #064e3b, #059669);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(4, 120, 87, 0.28);
-}
-
-.form-group {
-  margin-bottom: 1rem;
-}
-
-.form-label {
-  display: block;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  margin-bottom: 0.36rem;
-}
-
-.form-control {
-  width: 100%;
-  padding: 0.72rem 0.95rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--glass-border-strong);
-  background: var(--glass-bg-strong);
-  font-size: 0.94rem;
-  outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.form-control:focus {
-  border-color: var(--emerald-600);
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
-}
-
-textarea.form-control {
-  resize: vertical;
-  min-height: 92px;
+  background: linear-gradient(140deg, var(--surface-deep-2), var(--surface-deep-4));
+  color: #f6efdd;
+  border-color: rgba(201, 162, 39, 0.45);
+  box-shadow: 0 4px 14px rgba(10, 94, 61, 0.3);
 }
 
 .auth-divider {
@@ -608,16 +1004,20 @@ textarea.form-control {
   content: "";
   flex: 1;
   height: 1px;
-  background: var(--glass-border);
+  background: linear-gradient(90deg, transparent, var(--gold-line));
+}
+
+.auth-divider::after {
+  background: linear-gradient(90deg, var(--gold-line), transparent);
 }
 
 .google-btn {
   width: 100%;
-  padding: 0.72rem 1rem;
-  border-radius: var(--radius-pill);
+  padding: 0.74rem 1rem;
+  border-radius: var(--radius-md);
   background: var(--glass-bg-strong);
   border: 1px solid var(--glass-border-strong);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.92rem;
   display: flex;
   align-items: center;
@@ -628,65 +1028,84 @@ textarea.form-control {
 }
 
 .google-btn:hover {
-  border-color: var(--emerald-600);
+  border-color: var(--gold-500);
   transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-gold);
+}
+
+.google-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .auth-footer-links {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 0.85rem;
+  margin-top: 0.9rem;
   font-size: 0.83rem;
   color: var(--text-muted);
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .link-btn {
   background: none;
   border: none;
   color: var(--emerald-700);
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0.15rem 0.2rem;
+  border-radius: 4px;
+  transition: color 0.2s ease;
 }
 
-.alert-box {
-  padding: 0.78rem 0.95rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.87rem;
-  margin-bottom: 1rem;
-  border: 1px solid transparent;
+.link-btn:hover {
+  color: var(--gold-600);
 }
 
-.alert-error {
-  background: var(--danger-bg);
-  color: var(--danger);
-  border-color: rgba(220, 38, 38, 0.26);
+/* Keyboard shortcut hint chip */
+.kbd-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  color: var(--text-muted);
 }
 
-.alert-success {
-  background: var(--success-bg);
-  color: var(--success);
-  border-color: rgba(5, 150, 105, 0.28);
+.kbd {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--glass-border-strong);
+  border-bottom-width: 2px;
+  background: var(--glass-bg-strong);
+  font-family: ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
 }
-
 /* ==========================================================================
-   Main User Portal Layout & Rich Emerald Hero
+   10. User Portal — Hero Banner, Toolbar, Category Pills
    ========================================================================== */
 .portal-container {
   max-width: 1320px;
   margin: 0 auto;
-  padding: 1.5rem 1.35rem 5.5rem;
+  padding: 1.6rem 1.35rem 5.5rem;
 }
 
-/* Rich Emerald Islamic Hero Banner */
+/* Hero — deep emerald mihrab panel */
 .hero-banner {
-  background: linear-gradient(135deg, #022c22 0%, #064e3b 52%, #059669 100%);
-  color: #ecfdf5;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(201, 162, 39, 0.2), transparent 46%),
+    radial-gradient(circle at 4% 90%, rgba(20, 154, 99, 0.28), transparent 44%),
+    linear-gradient(138deg, var(--surface-deep-1) 0%, var(--surface-deep-2) 55%, var(--surface-deep-3) 100%);
+  color: var(--text-on-dark);
   border-radius: var(--radius-xl);
-  padding: 2rem 2.15rem;
-  margin-bottom: 1.5rem;
+  padding: 2.2rem 2.3rem;
+  margin-bottom: 1.6rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -694,30 +1113,35 @@ textarea.form-control {
   gap: 1.5rem;
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(52, 211, 153, 0.28);
-  box-shadow: 0 20px 44px -12px rgba(4, 78, 59, 0.45);
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  box-shadow: var(--shadow-lg);
 }
 
+/* Star lattice overlay */
 .hero-banner::before {
   content: "";
   position: absolute;
   inset: 0;
-  opacity: 0.09;
-  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23fde68a' stroke-width='1'%3E%3Cpath d='M40 6L49 31L74 40L49 49L40 74L31 49L6 40L31 31Z'/%3E%3Ccircle cx='40' cy='40' r='14'/%3E%3C/g%3E%3C/svg%3E");
+  opacity: 0.1;
+  background-image: var(--pattern-star-gold);
+  background-size: 76px 76px;
   pointer-events: none;
+  filter: sepia(0.4) brightness(1.5);
 }
 
+/* Bismillah watermark on the right */
 .hero-banner::after {
   content: "﷽";
   font-family: var(--font-ar);
   position: absolute;
-  right: 2rem;
+  right: 2.2rem;
   top: 50%;
   transform: translateY(-50%);
   font-size: 5rem;
-  color: #fde68a;
-  opacity: 0.08;
+  color: #ecd28a;
+  opacity: 0.1;
   pointer-events: none;
+  white-space: nowrap;
 }
 
 .hero-content {
@@ -726,32 +1150,34 @@ textarea.form-control {
   max-width: 680px;
 }
 
+/* Badge — gold pill with spark */
 .hero-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.3rem 0.88rem;
+  padding: 0.32rem 0.95rem;
   border-radius: var(--radius-pill);
-  background: rgba(253, 230, 138, 0.14);
-  color: #fde68a;
-  border: 1px solid rgba(253, 230, 138, 0.35);
+  background: rgba(201, 162, 39, 0.16);
+  color: #ecd28a;
+  border: 1px solid rgba(201, 162, 39, 0.5);
   font-size: 0.8rem;
   font-weight: 700;
-  margin-bottom: 0.65rem;
+  margin-bottom: 0.7rem;
+  letter-spacing: 0.02em;
 }
 
 .hero-title {
-  font-size: clamp(1.45rem, 2.7vw, 2.05rem);
-  font-weight: 700;
+  font-size: clamp(1.5rem, 2.7vw, 2.1rem);
+  font-weight: 800;
   color: #ffffff;
   line-height: 1.3;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.45rem;
 }
 
 .hero-desc {
-  color: #d1fae5;
-  font-size: 0.96rem;
-  line-height: 1.65;
+  color: var(--text-on-dark-muted);
+  font-size: 0.97rem;
+  line-height: 1.7;
 }
 
 .hero-stats {
@@ -763,44 +1189,77 @@ textarea.form-control {
 }
 
 .stat-pill {
-  padding: 0.85rem 1.15rem;
+  padding: 0.9rem 1.2rem;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.09);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(201, 162, 39, 0.4);
   text-align: center;
-  min-width: 102px;
+  min-width: 106px;
+  transition: transform 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.stat-pill:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-400);
 }
 
 .stat-value {
-  font-size: 1.45rem;
-  font-weight: 700;
-  color: #fde68a;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #ecd28a;
   line-height: 1.15;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-label {
-  font-size: 0.76rem;
-  color: #d1fae5;
-  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  color: var(--text-on-dark-muted);
+  margin-top: 0.18rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-/* Light-surface stat pills inside Admin or neutral cards */
+/* Neutral stat pills on light panels */
 .panel-stat-pill {
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
 }
 
-/* ==========================================================================
-   Search, Font Scale & Category Toolbar
-   ========================================================================== */
+.panel-stat-pill .stat-value {
+  color: var(--emerald-800);
+}
+
+.panel-stat-pill .stat-label {
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Toolbar — search, sort, Arabic font scale
+   -------------------------------------------------------------------------- */
 .toolbar-panel {
   padding: 1.15rem 1.3rem;
-  margin-bottom: 1.65rem;
+  margin-bottom: 1.7rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Faint frieze at the toolbar top edge */
+.toolbar-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background-image: var(--pattern-frieze);
+  background-size: 36px 14px;
+  opacity: 0.28;
+  pointer-events: none;
 }
 
 .search-row {
@@ -808,6 +1267,7 @@ textarea.form-control {
   align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
+  margin-top: 0.3rem;
 }
 
 .search-input-wrap {
@@ -821,42 +1281,54 @@ textarea.form-control {
   left: 1rem;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--emerald-700);
+  color: var(--gold-600);
   pointer-events: none;
   display: flex;
 }
 
 .search-input {
   width: 100%;
-  padding: 0.75rem 2.7rem 0.75rem 2.7rem;
+  padding: 0.78rem 2.8rem 0.78rem 2.8rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--glass-border-strong);
   background: var(--glass-bg-strong);
   font-size: 0.94rem;
   outline: none;
-  transition: all 0.2s ease;
+  transition: all 0.22s ease;
+}
+
+.search-input::placeholder {
+  color: var(--text-muted);
 }
 
 .search-input:focus {
-  border-color: var(--emerald-600);
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+  border-color: var(--gold-500);
+  box-shadow: var(--ring);
 }
 
 .search-clear {
   position: absolute;
-  right: 0.85rem;
+  right: 0.8rem;
   top: 50%;
   transform: translateY(-50%);
-  background: var(--emerald-100);
-  color: var(--emerald-800);
-  border: none;
-  width: 24px;
-  height: 24px;
+  background: var(--gold-soft);
+  color: var(--gold-700);
+  border: 1px solid var(--glass-border);
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.search-clear:hover {
+  background: var(--gold-500);
+  color: #fff;
+  border-color: var(--gold-500);
 }
 
 .toolbar-controls {
@@ -869,101 +1341,118 @@ textarea.form-control {
 .font-scale-group {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.45rem;
+  gap: 0.2rem;
+  padding: 0.28rem 0.5rem;
   border-radius: var(--radius-pill);
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
   font-size: 0.8rem;
+  font-weight: 600;
   color: var(--text-secondary);
 }
 
 .font-scale-btn {
   border: none;
   background: transparent;
-  padding: 0.28rem 0.55rem;
+  padding: 0.3rem 0.6rem;
   border-radius: var(--radius-pill);
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
   color: var(--emerald-800);
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
 .font-scale-btn:hover {
-  background: var(--emerald-100);
+  background: var(--gold-soft);
+  color: var(--gold-700);
 }
 
+.font-scale-btn:active {
+  transform: scale(0.92);
+}
+
+/* Category pills — arch-shaped chips with count medallions */
 .category-pills {
   display: flex;
   align-items: center;
   gap: 0.55rem;
   overflow-x: auto;
-  padding-bottom: 0.2rem;
+  padding-bottom: 0.25rem;
   scrollbar-width: thin;
 }
 
 .cat-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.5rem 1rem;
+  gap: 0.5rem;
+  padding: 0.52rem 1.05rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--glass-border);
   background: var(--glass-bg-subtle);
   color: var(--text-secondary);
   font-size: 0.88rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.22s var(--ease);
 }
 
 .cat-pill:hover {
-  border-color: var(--emerald-600);
+  border-color: var(--gold-500);
   color: var(--emerald-800);
-  background: var(--emerald-50);
+  background: var(--gold-soft);
+  transform: translateY(-1px);
 }
 
 .cat-pill.active {
-  background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
-  color: #ffffff;
-  border-color: rgba(234, 179, 8, 0.45);
-  box-shadow: 0 6px 16px -4px rgba(4, 120, 87, 0.42);
+  background: linear-gradient(140deg, var(--surface-deep-2) 0%, var(--surface-deep-4) 100%);
+  color: #f6efdd;
+  border-color: rgba(201, 162, 39, 0.55);
+  box-shadow: 0 6px 16px -4px rgba(10, 94, 61, 0.45);
 }
 
 .cat-count {
   font-size: 0.74rem;
-  padding: 0.08rem 0.48rem;
+  padding: 0.1rem 0.52rem;
   border-radius: var(--radius-pill);
-  background: rgba(5, 150, 105, 0.14);
-  color: var(--emerald-800);
+  background: var(--gold-soft);
+  color: var(--gold-700);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-theme="dark"] .cat-count {
+  color: var(--gold-400);
 }
 
 .cat-pill.active .cat-count {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.2);
   color: #ffffff;
 }
 
 /* ==========================================================================
-   Posts Grid & Publication-Grade Dua Cards
+   11. Posts Grid & Manuscript Dua Cards
    ========================================================================== */
 .posts-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr));
-  gap: 1.65rem;
+  gap: 1.7rem;
   align-items: start;
 }
 
+/* The manuscript card */
 .dua-card {
-  padding: 1.55rem;
+  padding: 1.6rem;
+  padding-top: 1.8rem;
   display: flex;
   flex-direction: column;
   gap: 1.05rem;
   min-width: 0;
   position: relative;
   overflow: hidden;
+  background: var(--glass-bg-strong);
 }
 
+/* Top ornament bar: emerald → gold gradient */
 .dua-card::before {
   content: "";
   position: absolute;
@@ -971,13 +1460,47 @@ textarea.form-control {
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #047857, #10b981, #c99a2e);
+  background: linear-gradient(90deg, var(--surface-deep-3), var(--surface-deep-4) 45%, var(--gold-500));
+}
+
+/* Khatam star medallion at the top centre */
+.dua-card::after {
+  content: "✦";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 1px solid var(--gold-500);
+  color: var(--gold-600);
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  z-index: 2;
+  transition: transform 0.3s var(--ease);
+}
+
+[data-theme="dark"] .dua-card::after {
+  background: var(--emerald-950);
 }
 
 .dua-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--glass-border-strong);
+  transform: translateY(-3px);
+  border-color: var(--glass-border-gold);
   box-shadow: var(--shadow-lg);
+}
+
+.dua-card:hover::after {
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* Highlight ring for ?post= deep links */
+.dua-card.card-highlight {
+  border-color: var(--gold-500);
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.4), var(--shadow-lg);
 }
 
 .card-header {
@@ -995,52 +1518,105 @@ textarea.form-control {
   gap: 0.55rem;
 }
 
+/* Category badge — arch chip */
 .category-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.26rem 0.8rem;
-  border-radius: var(--radius-pill);
+  padding: 0.28rem 0.85rem;
+  border-radius: var(--radius-pill) var(--radius-pill) var(--radius-pill) 4px;
   background: var(--emerald-100);
   color: var(--emerald-800);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--glass-border-strong);
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 800;
+}
+
+[data-theme="dark"] .category-badge {
+  color: var(--emerald-800);
 }
 
 .card-date {
   font-size: 0.76rem;
   color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .card-title {
-  font-size: 1.28rem;
-  font-weight: 700;
+  font-size: 1.3rem;
+  font-weight: 800;
   line-height: 1.42;
   color: var(--text-primary);
+  padding-right: 1.2rem;
+}
+
+/* Ornamental rule under the title */
+.card-title::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 2px;
+  margin-top: 0.55rem;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--gold-500), transparent);
 }
 
 .card-image-wrap {
   border-radius: var(--radius-md);
   overflow: hidden;
-  border: 1px solid var(--glass-border);
-  max-height: 300px;
+  border: 1px solid var(--glass-border-gold);
+  max-height: 320px;
+  position: relative;
 }
 
 .card-image-wrap img {
   width: 100%;
   height: 100%;
-  max-height: 300px;
+  max-height: 320px;
   object-fit: cover;
 }
 
-/* Part 1: Manuscript-Inspired Arabic Box */
+/* --------------------------------------------------------------------------
+   Part 1 of every card — the Arabic Manuscript Box
+   -------------------------------------------------------------------------- */
 .arabic-box {
-  padding: 1.35rem 1.35rem 1.15rem;
+  padding: 1.4rem 1.4rem 1.2rem;
   border-radius: var(--radius-md);
-  background: linear-gradient(155deg, rgba(4, 120, 87, 0.08) 0%, rgba(201, 154, 46, 0.06) 100%);
-  border: 1px solid var(--glass-border-strong);
+  background:
+    radial-gradient(circle at 92% 6%, rgba(201, 162, 39, 0.09), transparent 40%),
+    linear-gradient(158deg, var(--cream) 0%, var(--cream-deep) 100%);
+  border: 1px solid var(--glass-border-gold);
   position: relative;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+[data-theme="dark"] .arabic-box {
+  box-shadow: none;
+}
+
+/* Corner spark ornaments */
+.arabic-box::before {
+  content: "﴾";
+  position: absolute;
+  top: 0.45rem;
+  right: 0.7rem;
+  font-family: var(--font-ar);
+  color: var(--gold-500);
+  opacity: 0.55;
+  font-size: 1.15rem;
+  pointer-events: none;
+}
+
+.arabic-box::after {
+  content: "﴿";
+  position: absolute;
+  bottom: 0.35rem;
+  left: 0.7rem;
+  font-family: var(--font-ar);
+  color: var(--gold-500);
+  opacity: 0.55;
+  font-size: 1.15rem;
+  pointer-events: none;
 }
 
 .arabic-box-top {
@@ -1048,9 +1624,9 @@ textarea.form-control {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-bottom: 0.75rem;
-  padding-bottom: 0.55rem;
-  border-bottom: 1px dashed var(--glass-border);
+  margin-bottom: 0.8rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px dashed var(--gold-line);
 }
 
 .section-tag {
@@ -1058,14 +1634,19 @@ textarea.form-control {
   align-items: center;
   gap: 0.4rem;
   font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--emerald-800);
+  font-weight: 800;
+  color: var(--gold-700);
+  letter-spacing: 0.03em;
+}
+
+[data-theme="dark"] .section-tag {
+  color: var(--gold-400);
 }
 
 .arabic-text {
   font-family: var(--font-ar);
-  font-size: calc(clamp(1.6rem, 2.8vw, 2rem) * var(--ar-scale));
-  line-height: 2.25;
+  font-size: calc(clamp(1.62rem, 2.8vw, 2.05rem) * var(--ar-scale));
+  line-height: 2.3;
   color: var(--text-arabic);
   direction: rtl;
   text-align: right;
@@ -1073,9 +1654,12 @@ textarea.form-control {
   font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
   text-rendering: optimizeLegibility;
   overflow-wrap: break-word;
+  padding-right: 1.4rem;
 }
 
-/* Part 2: Bengali Pronunciation Box */
+/* --------------------------------------------------------------------------
+   Parts 2 & 3 — Pronunciation (emerald accent) & Meaning (gold accent)
+   -------------------------------------------------------------------------- */
 .pronunciation-box {
   padding: 1rem 1.15rem;
   border-radius: var(--radius-md);
@@ -1084,24 +1668,6 @@ textarea.form-control {
   border-left: 4px solid var(--emerald-600);
 }
 
-.box-label {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--emerald-800);
-  margin-bottom: 0.32rem;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.pronunciation-text {
-  font-size: 1.02rem;
-  line-height: 1.8;
-  color: var(--text-primary);
-  font-weight: 500;
-}
-
-/* Part 3: Bengali Meaning Box */
 .meaning-box {
   padding: 1rem 1.15rem;
   border-radius: var(--radius-md);
@@ -1110,50 +1676,84 @@ textarea.form-control {
   border-left: 4px solid var(--gold-500);
 }
 
+.box-label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--emerald-800);
+  margin-bottom: 0.34rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.meaning-box .box-label {
+  color: var(--gold-700);
+}
+
+[data-theme="dark"] .meaning-box .box-label {
+  color: var(--gold-400);
+}
+
+.pronunciation-text {
+  font-size: 1.02rem;
+  line-height: 1.85;
+  color: var(--text-primary);
+  font-weight: 500;
+  font-style: italic;
+}
+
 .meaning-text {
   font-size: 1rem;
-  line-height: 1.8;
+  line-height: 1.85;
   color: var(--text-secondary);
 }
 
-/* Part 4: Explanation & Authentic Reference */
+/* --------------------------------------------------------------------------
+   Part 4 — Explanation & Authentic Reference
+   -------------------------------------------------------------------------- */
 .explanation-box {
   padding: 1rem 1.15rem;
   border-radius: var(--radius-md);
   background: var(--glass-emerald);
   border: 1px solid var(--glass-border);
+  border-left: 4px solid var(--emerald-800);
 }
 
 .explanation-text {
   font-size: 0.94rem;
-  line-height: 1.78;
+  line-height: 1.8;
   color: var(--text-secondary);
 }
 
+/* Reference badge — golden chain of narration */
 .reference-badge {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin-top: 0.75rem;
-  padding: 0.38rem 0.9rem;
+  margin-top: 0.8rem;
+  padding: 0.42rem 0.95rem;
   border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, rgba(4, 120, 87, 0.1), rgba(201, 154, 46, 0.14));
+  background: linear-gradient(135deg, rgba(13, 122, 79, 0.1), rgba(201, 162, 39, 0.16));
   border: 1px solid var(--glass-border-gold);
   color: var(--text-primary);
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
-/* Card Interaction Bar */
+/* --------------------------------------------------------------------------
+   Card action bar — votes, comments, copy & share
+   -------------------------------------------------------------------------- */
 .card-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.65rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--glass-border);
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--glass-border);
 }
 
 .vote-group,
@@ -1167,78 +1767,151 @@ textarea.form-control {
 .action-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.38rem;
-  padding: 0.42rem 0.82rem;
+  gap: 0.4rem;
+  padding: 0.44rem 0.85rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--glass-border);
   background: var(--glass-bg-subtle);
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   color: var(--text-secondary);
   transition: all 0.2s var(--ease);
 }
 
 .action-btn:hover {
-  border-color: var(--emerald-600);
+  border-color: var(--gold-500);
   color: var(--emerald-800);
-  background: var(--emerald-50);
+  background: var(--gold-soft);
+  transform: translateY(-1px);
+}
+
+.action-btn:active {
+  transform: scale(0.96);
 }
 
 .action-btn.active-like {
   background: var(--success-bg);
   color: var(--success);
   border-color: var(--success);
+  box-shadow: inset 0 0 0 1px var(--success);
 }
 
 .action-btn.active-dislike {
   background: var(--danger-bg);
   color: var(--danger);
   border-color: var(--danger);
+  box-shadow: inset 0 0 0 1px var(--danger);
 }
 
-/* Comments Section inside Card */
+/* Brief pulse when a vote is cast */
+.action-btn.vote-pulse {
+  animation: vote-pulse 0.45s var(--ease);
+}
+
+@keyframes vote-pulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+/* WhatsApp / Facebook brand buttons keep their identity */
+.action-btn.share-whatsapp:hover {
+  border-color: #25d366;
+  color: #128c4b;
+  background: rgba(37, 211, 102, 0.12);
+}
+
+.action-btn.share-facebook:hover {
+  border-color: #1877f2;
+  color: #0b5fcc;
+  background: rgba(24, 119, 242, 0.1);
+}
+
+/* Copied! feedback state (icon swaps to a check via JS) */
+.action-btn.copied {
+  border-color: var(--success);
+  color: var(--success);
+  background: var(--success-bg);
+}
+
+/* --------------------------------------------------------------------------
+   Comments — threaded bubbles with avatars
+   -------------------------------------------------------------------------- */
 .comments-section {
   margin-top: 0.2rem;
-  padding-top: 0.95rem;
-  border-top: 1px solid var(--glass-border);
+  padding-top: 1rem;
+  border-top: 1px dashed var(--glass-border);
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.8rem;
 }
 
 .comment-form {
   display: flex;
   gap: 0.5rem;
   align-items: center;
+  flex-wrap: wrap;
+}
+
+.comment-form > .comment-input-wrap {
+  flex: 1;
+  min-width: 200px;
+  position: relative;
 }
 
 .comment-input {
-  flex: 1;
-  min-width: 0;
-  padding: 0.58rem 0.95rem;
+  width: 100%;
+  padding: 0.6rem 0.95rem;
+  padding-right: 3.4rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--glass-border-strong);
   background: var(--glass-bg-strong);
   font-size: 0.88rem;
   outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .comment-input:focus {
-  border-color: var(--emerald-600);
+  border-color: var(--gold-500);
+  box-shadow: var(--ring);
+}
+
+/* Inline counter inside the comment field */
+.comment-counter {
+  position: absolute;
+  right: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.comment-counter.limit {
+  color: var(--warning);
+  font-weight: 700;
+}
+
+.comment-counter.exceeded {
+  color: var(--danger);
+  font-weight: 700;
 }
 
 .comment-list {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-  max-height: 260px;
+  max-height: 300px;
   overflow-y: auto;
+  padding-right: 0.2rem;
 }
 
 .comment-item {
-  padding: 0.7rem 0.9rem;
-  border-radius: var(--radius-sm);
+  padding: 0.72rem 0.95rem;
+  border-radius: var(--radius-md);
+  border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 4px;
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
 }
@@ -1248,74 +1921,346 @@ textarea.form-control {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.3rem;
 }
 
 .comment-author {
   font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--emerald-800);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.comment-author::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: var(--gold-500);
+  border-radius: 2px;
+  flex-shrink: 0;
 }
 
 .comment-time {
-  font-size: 0.73rem;
+  font-size: 0.72rem;
   color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .comment-body {
   font-size: 0.88rem;
   color: var(--text-primary);
   overflow-wrap: break-word;
+  line-height: 1.65;
 }
 
 .comment-delete-btn {
   background: none;
-  border: none;
+  border: 1px solid transparent;
   color: var(--danger);
-  font-size: 0.76rem;
-  font-weight: 600;
+  font-size: 0.74rem;
+  font-weight: 700;
   cursor: pointer;
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--radius-pill);
+  transition: all 0.2s ease;
+}
+
+.comment-delete-btn:hover {
+  background: var(--danger-bg);
+  border-color: rgba(179, 38, 30, 0.3);
 }
 
 /* ==========================================================================
-   Focus Reader Modal (For Distraction-Free Reading)
+   12. Focus Reader Modal — Illuminated Book Spread
    ========================================================================== */
 .reader-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(2, 24, 16, 0.65);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(4, 41, 28, 0.72);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 1.25rem;
+  animation: fade-in 0.22s ease;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .reader-modal {
   width: 100%;
-  max-width: 780px;
-  max-height: 90vh;
+  max-width: 800px;
+  max-height: 92vh;
   overflow-y: auto;
-  padding: 1.75rem;
+  padding: 1.9rem;
   background: var(--glass-bg-strong);
-  border: 1px solid var(--glass-border-strong);
+  border: 1px solid var(--glass-border-gold);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg), inset 0 0 0 1px rgba(255, 255, 255, 0.3);
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 1.15rem;
+  animation: modal-rise 0.28s var(--ease);
+}
+
+@keyframes modal-rise {
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.reader-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px dashed var(--gold-line);
+}
+
+.reader-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--gold-line);
+}
+
+.reader-position-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ==========================================================================
-   Mobile Navigation Drawer & Bottom Bar
+   13. Confirm Dialog — replaces window.confirm
+   ========================================================================== */
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  background: rgba(4, 41, 28, 0.66);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  animation: fade-in 0.18s ease;
+}
+
+.confirm-modal {
+  width: 100%;
+  max-width: 430px;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border-gold);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 1.7rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  animation: modal-rise 0.24s var(--ease);
+}
+
+.confirm-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto;
+  border-radius: 18px;
+  transform: rotate(45deg);
+  display: grid;
+  place-items: center;
+  font-size: 1.45rem;
+  background: var(--warning-bg);
+  border: 1px solid var(--gold-line);
+}
+
+.confirm-icon > * {
+  transform: rotate(-45deg);
+}
+
+.confirm-icon.confirm-danger {
+  background: var(--danger-bg);
+  border-color: rgba(179, 38, 30, 0.35);
+}
+
+.confirm-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.confirm-message {
+  font-size: 0.89rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 0.65rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.confirm-actions .btn {
+  min-width: 120px;
+}
+
+/* ==========================================================================
+   14. Toast Notifications — icon, message, dismiss
+   ========================================================================== */
+.toast-container {
+  position: fixed;
+  bottom: 5rem;
+  right: 1.35rem;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-width: min(92vw, 380px);
+}
+
+.toast {
+  padding: 0.85rem 1.1rem;
+  border-radius: var(--radius-md);
+  background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border-strong);
+  border-right: 4px solid var(--emerald-600);
+  box-shadow: var(--shadow-md);
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  transform: translateY(14px);
+  opacity: 0;
+  transition: all 0.28s var(--ease);
+}
+
+.toast.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.toast-icon {
+  flex-shrink: 0;
+  display: flex;
+  margin-top: 0.05rem;
+}
+
+.toast-message {
+  flex: 1;
+  overflow-wrap: break-word;
+}
+
+.toast-dismiss {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0 0.15rem;
+  border-radius: 4px;
+  line-height: 1;
+}
+
+.toast-dismiss:hover {
+  color: var(--text-primary);
+}
+
+.toast-success {
+  border-right-color: var(--success);
+}
+
+.toast-success .toast-icon {
+  color: var(--success);
+}
+
+.toast-error {
+  border-right-color: var(--danger);
+}
+
+.toast-error .toast-icon {
+  color: var(--danger);
+}
+
+.toast-warning {
+  border-right-color: var(--gold-500);
+}
+
+.toast-warning .toast-icon {
+  color: var(--gold-700);
+}
+
+.toast-info {
+  border-right-color: var(--emerald-600);
+}
+
+.toast-info .toast-icon {
+  color: var(--emerald-700);
+}
+
+/* ==========================================================================
+   15. Back-to-Top Floating Button
+   ========================================================================== */
+.back-to-top {
+  position: fixed;
+  bottom: 1.4rem;
+  right: 1.35rem;
+  z-index: 65;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  background: linear-gradient(140deg, var(--surface-deep-1), var(--surface-deep-3));
+  color: #ecd28a;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: all 0.28s var(--ease);
+}
+
+.back-to-top.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.back-to-top:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold-400);
+  box-shadow: var(--shadow-gold);
+}
+/* ==========================================================================
+   16. Mobile Navigation Drawer & Bottom Bar
    ========================================================================== */
 .mobile-drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(2, 24, 16, 0.52);
+  background: rgba(4, 41, 28, 0.55);
   backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   z-index: 80;
   opacity: 0;
   pointer-events: none;
@@ -1332,18 +2277,18 @@ textarea.form-control {
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(85vw, 330px);
+  width: min(85vw, 336px);
   z-index: 90;
   background: var(--glass-bg-strong);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
-  border-left: 1px solid var(--glass-border);
+  border-left: 1px solid var(--glass-border-gold);
   padding: 1.35rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
   transform: translateX(105%);
-  transition: transform 0.26s var(--ease);
+  transition: transform 0.28s var(--ease);
   overflow-y: auto;
 }
 
@@ -1351,42 +2296,100 @@ textarea.form-control {
   transform: translateX(0);
 }
 
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px dashed var(--gold-line);
+}
+
+.drawer-title {
+  color: var(--emerald-800);
+  font-size: 1.02rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.mobile-user-info {
+  padding: 0.9rem;
+}
+
+.mobile-user-name {
+  font-weight: 800;
+  color: var(--emerald-800);
+}
+
+.mobile-user-email {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  overflow-wrap: break-word;
+}
+
+.mobile-category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
 .mobile-bottom-bar {
   display: none;
 }
 
 /* ==========================================================================
-   Admin Dashboard Specific Styles
+   17. Admin Dashboard
    ========================================================================== */
 .admin-layout {
   max-width: 1320px;
   margin: 0 auto;
-  padding: 1.5rem 1.35rem 4rem;
+  padding: 1.6rem 1.35rem 4rem;
 }
 
+/* Section tabs with icons */
 .admin-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 0.55rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.6rem;
+}
+
+.admin-tabs .cat-pill {
+  padding: 0.62rem 1.2rem;
 }
 
 .admin-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-  gap: 1.5rem;
+  gap: 1.6rem;
   align-items: start;
 }
 
 .panel-card {
-  padding: 1.6rem;
+  padding: 1.7rem;
+  position: relative;
+}
+
+/* Gold frieze on the panel top */
+.panel-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: linear-gradient(90deg, var(--surface-deep-3), var(--surface-deep-4) 45%, var(--gold-500));
+  opacity: 0.85;
 }
 
 .panel-title {
   font-size: 1.16rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--emerald-800);
-  margin-bottom: 1.1rem;
+  margin-bottom: 1.15rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1394,57 +2397,157 @@ textarea.form-control {
   flex-wrap: wrap;
 }
 
+.panel-title .title-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.panel-title .title-inner::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  background: var(--gold-500);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Numbered step chips in the admin form */
+.step-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.step-chip {
+  width: 21px;
+  height: 21px;
+  border-radius: 7px;
+  transform: rotate(45deg);
+  background: linear-gradient(140deg, var(--surface-deep-2), var(--surface-deep-4));
+  color: #ecd28a;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.7rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.step-chip > span {
+  transform: rotate(-45deg);
+}
+
 .arabic-textarea {
   font-family: var(--font-ar);
-  font-size: 1.48rem;
-  line-height: 2.05;
+  font-size: 1.5rem;
+  line-height: 2.1;
   direction: rtl;
   text-align: right;
+  background: var(--cream);
 }
 
 .live-arabic-preview {
   margin-top: 0.6rem;
   padding: 1rem 1.15rem;
   border-radius: var(--radius-md);
-  background: linear-gradient(145deg, rgba(4, 120, 87, 0.08), rgba(201, 154, 46, 0.06));
-  border: 1px solid var(--glass-border-strong);
+  background: linear-gradient(145deg, var(--cream) 0%, var(--cream-deep) 100%);
+  border: 1px dashed var(--glass-border-gold);
 }
 
+/* Upload drop zone */
 .upload-box {
-  border: 2px dashed var(--glass-border-strong);
+  border: 2px dashed var(--glass-border-gold);
   border-radius: var(--radius-md);
-  padding: 1.1rem;
-  background: var(--glass-bg-subtle);
+  padding: 1.15rem;
+  background: var(--cream);
   text-align: center;
+  transition: all 0.22s ease;
+}
+
+.upload-box.dragover {
+  border-color: var(--gold-500);
+  background: var(--gold-soft);
+  box-shadow: var(--ring);
+}
+
+.upload-box-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.upload-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.upload-title {
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--emerald-800);
+}
+
+.upload-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.upload-file-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.upload-file-label input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }
 
 .upload-progress-track {
   width: 100%;
   height: 8px;
   border-radius: var(--radius-pill);
-  background: rgba(5, 150, 105, 0.16);
+  background: rgba(10, 94, 61, 0.14);
   overflow: hidden;
-  margin-top: 0.75rem;
+  margin-top: 0.8rem;
+  border: 1px solid var(--glass-border);
 }
 
 .upload-progress-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, #059669, #eab308);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--emerald-600), var(--gold-500));
   transition: width 0.2s ease;
+}
+
+.upload-progress-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.45rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .admin-image-preview {
   margin-top: 0.75rem;
   position: relative;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--glass-border-gold);
+  max-width: 100%;
 }
 
 .admin-image-preview img {
   width: 100%;
-  max-height: 210px;
+  max-height: 220px;
   object-fit: cover;
 }
 
@@ -1453,19 +2556,58 @@ textarea.form-control {
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  max-height: 820px;
+  max-height: 840px;
   overflow-y: auto;
-  padding-right: 0.25rem;
+  padding-right: 0.3rem;
 }
 
+/* Admin list rows — ledger entries with gold left rule */
 .admin-list-item {
-  padding: 1.05rem;
+  padding: 1.05rem 1.1rem;
   border-radius: var(--radius-md);
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
+  border-left: 3px solid var(--gold-500);
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.admin-list-item:hover {
+  border-left-color: var(--gold-600);
+  background: var(--gold-soft);
+}
+
+.admin-item-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.admin-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.admin-item-meta {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.admin-item-reference {
+  font-size: 0.8rem;
+  color: var(--gold-700);
+  font-weight: 700;
+}
+
+[data-theme="dark"] .admin-item-reference {
+  color: var(--gold-400);
 }
 
 .admin-item-actions {
@@ -1475,34 +2617,121 @@ textarea.form-control {
   margin-top: 0.25rem;
 }
 
+/* Category manager rows */
 .category-manager-list {
   display: flex;
   flex-wrap: wrap;
   gap: 0.65rem;
-  margin-top: 1.1rem;
+  margin-top: 1.15rem;
+}
+
+.category-manager-item {
+  padding: 0.68rem 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.category-manager-item .cat-name {
+  font-weight: 800;
+  color: var(--emerald-800);
+}
+
+.category-manager-item .cat-slug {
+  font-size: 0.76rem;
+  color: var(--text-muted);
 }
 
 /* ==========================================================================
-   Footer, Empty State, Loader & Toast
+   18. Footer — Emerald Base with Frieze
    ========================================================================== */
 .site-footer {
   max-width: 1320px;
   margin: 0 auto;
-  padding: 1.25rem 1.35rem 5.5rem;
+  padding: 1.4rem 1.35rem 5.5rem;
   text-align: center;
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   color: var(--text-muted);
+  position: relative;
 }
 
+.footer-ornament {
+  color: var(--gold-600);
+  letter-spacing: 0.5em;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.footer-dua {
+  font-family: var(--font-ar);
+  font-size: 1.15rem;
+  color: var(--emerald-800);
+  direction: rtl;
+  margin-bottom: 0.4rem;
+}
+
+[data-theme="dark"] .footer-dua {
+  color: var(--emerald-800);
+}
+
+.footer-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.55rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.footer-links a {
+  font-weight: 700;
+  color: var(--emerald-700);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-links a:hover {
+  color: var(--gold-600);
+}
+
+/* ==========================================================================
+   19. Empty States, Loaders & Offline Banner
+   ========================================================================== */
 .empty-state {
   grid-column: 1 / -1;
   text-align: center;
-  padding: 3.25rem 1.5rem;
+  padding: 3.4rem 1.5rem;
+  position: relative;
+}
+
+.empty-state .mosque-art {
+  margin: 0 auto 0.9rem;
+  color: var(--gold-600);
+  opacity: 0.9;
+}
+
+.empty-state h3 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--emerald-800);
+}
+
+.empty-state p {
+  color: var(--text-muted);
+  margin-top: 0.5rem;
+  max-width: 46ch;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.7;
+}
+
+.empty-state .btn {
+  margin-top: 1.1rem;
 }
 
 .empty-icon {
-  font-size: 2.75rem;
-  margin-bottom: 0.65rem;
+  font-size: 2.8rem;
+  margin-bottom: 0.6rem;
 }
 
 .loader-wrap {
@@ -1510,18 +2739,40 @@ textarea.form-control {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.85rem;
+  gap: 0.9rem;
   padding: 3rem 1rem;
   color: var(--text-muted);
+  font-weight: 600;
 }
 
+/* Star spinner — rotating octagram instead of a plain ring */
 .spinner {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.spinner::before {
+  content: "✦";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+  color: var(--gold-500);
+  animation: spin 1.6s linear infinite;
+}
+
+.spinner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
-  border: 3px solid var(--glass-border);
-  border-top-color: var(--emerald-600);
-  animation: spin 0.8s linear infinite;
+  border: 3px dashed var(--glass-border-strong);
+  border-top-color: var(--surface-deep-4);
+  animation: spin 2.6s linear infinite reverse;
 }
 
 @keyframes spin {
@@ -1530,50 +2781,28 @@ textarea.form-control {
   }
 }
 
-.toast-container {
-  position: fixed;
-  bottom: 5rem;
-  right: 1.35rem;
-  z-index: 120;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  max-width: min(92vw, 360px);
+/* Offline / connection banner */
+.offline-banner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 1.35rem;
 }
 
-.toast {
-  padding: 0.82rem 1.15rem;
-  border-radius: var(--radius-md);
-  background: var(--glass-bg-strong);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border-strong);
-  box-shadow: var(--shadow-md);
-  font-size: 0.89rem;
-  font-weight: 600;
-  transform: translateY(14px);
-  opacity: 0;
-  transition: all 0.25s ease;
-}
-
-.toast.show {
-  transform: translateY(0);
-  opacity: 1;
-}
-
-.toast-success {
-  border-color: var(--success);
-  color: var(--success);
-}
-
-.toast-error {
-  border-color: var(--danger);
-  color: var(--danger);
+.offline-banner .alert-box {
+  margin-bottom: 0;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
 }
 
 /* ==========================================================================
-   Responsive Breakpoints
+   20. Responsive Breakpoints
    ========================================================================== */
+@media (max-width: 1080px) {
+  .hero-banner::after {
+    font-size: 3.6rem;
+    right: 1.5rem;
+  }
+}
+
 @media (max-width: 980px) {
   .admin-grid {
     grid-template-columns: 1fr;
@@ -1581,16 +2810,24 @@ textarea.form-control {
 
   .auth-shell {
     grid-template-columns: 1fr;
-    max-width: 500px;
+    max-width: 520px;
   }
 
   .auth-showcase {
-    padding: 1.75rem 1.5rem;
+    padding: 1.85rem 1.6rem;
+  }
+
+  .auth-showcase::after {
+    display: none;
   }
 
   .auth-card {
     max-width: 100%;
-    padding: 1.75rem 1.5rem;
+    padding: 1.8rem 1.5rem;
+  }
+
+  .hero-banner::after {
+    display: none;
   }
 }
 
@@ -1603,17 +2840,58 @@ textarea.form-control {
     display: inline-flex;
   }
 
+  .brand-subtitle {
+    max-width: 34vw;
+  }
+
   .hero-banner {
-    padding: 1.4rem 1.25rem;
+    padding: 1.5rem 1.3rem;
   }
 
   .dua-card {
-    padding: 1.2rem;
+    padding: 1.25rem;
+    padding-top: 1.5rem;
   }
 
   .arabic-text {
     font-size: calc(clamp(1.5rem, 5.2vw, 1.85rem) * var(--ar-scale));
-    line-height: 2.2;
+    line-height: 2.25;
+    padding-right: 0.6rem;
+  }
+
+  .reader-modal {
+    padding: 1.35rem;
+  }
+
+  .confirm-actions .btn {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .toast-container {
+    bottom: 5.6rem;
+    right: 0.8rem;
+    left: 0.8rem;
+    max-width: none;
+  }
+
+  .back-to-top {
+    bottom: 5.6rem;
+    right: 0.9rem;
+    width: 42px;
+    height: 42px;
+  }
+
+  .portal-container {
+    padding-bottom: 6.4rem;
+  }
+
+  .site-footer {
+    padding-bottom: 6.4rem;
+  }
+
+  .admin-layout {
+    padding-bottom: 5rem;
   }
 
   .mobile-bottom-bar {
@@ -1627,8 +2905,9 @@ textarea.form-control {
     background: var(--glass-bg-strong);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
-    border-top: 1px solid var(--glass-border);
-    padding: 0.4rem 0.35rem calc(0.4rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--glass-border-gold);
+    box-shadow: 0 -8px 24px -10px rgba(4, 41, 28, 0.3);
+    padding: 0.42rem 0.35rem calc(0.42rem + env(safe-area-inset-bottom));
   }
 
   .bottom-nav-item {
@@ -1636,28 +2915,73 @@ textarea.form-control {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.18rem;
-    padding: 0.36rem 0.2rem;
+    gap: 0.2rem;
+    padding: 0.4rem 0.2rem;
     border: none;
     background: transparent;
     color: var(--text-muted);
     font-size: 0.72rem;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     border-radius: var(--radius-sm);
+    transition: all 0.2s ease;
+  }
+
+  .bottom-nav-item:hover {
+    color: var(--emerald-700);
   }
 
   .bottom-nav-item.active {
-    color: var(--emerald-800);
-    background: var(--emerald-100);
+    color: #f6efdd;
+    background: linear-gradient(140deg, var(--surface-deep-2), var(--surface-deep-4));
+    box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.45);
+  }
+}
+
+@media (max-width: 480px) {
+  .header-inner {
+    padding: 0.6rem 0.9rem;
   }
 
-  .portal-container {
-    padding-bottom: 6.25rem;
+  .portal-container,
+  .admin-layout {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
   }
 
-  .toast-container {
-    bottom: 5.5rem;
-    right: 0.85rem;
+  .hero-stats {
+    width: 100%;
+  }
+
+  .stat-pill {
+    flex: 1;
+    min-width: 0;
+    padding: 0.75rem 0.6rem;
+  }
+
+  .auth-bismillah {
+    font-size: 1.6rem;
+  }
+
+  .card-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vote-group,
+  .share-group {
+    justify-content: flex-start;
+  }
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

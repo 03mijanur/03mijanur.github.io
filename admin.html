@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Dashboard | Al-Daua</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#053a28" />
+
+  <!-- Favicon: gold octagram on emerald -->
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23053a28'/%3E%3Cpath d='M32 10l5.5 16.5L54 32l-16.5 5.5L32 54l-5.5-16.5L10 32l16.5-5.5z' fill='none' stroke='%23c9a227' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23c9a227'/%3E%3C/svg%3E"
+  />
 
   <!-- Google Fonts: Arabic & English/UI -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,12 +24,15 @@
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
-  <!-- Sticky Glass Header -->
+  <!-- Gold scroll progress hairline -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Sticky Emerald Header -->
   <header class="site-header">
     <div class="header-inner">
-      <a href="./index.html" class="brand">
+      <a href="./index.html" class="brand" title="Back to the user portal home">
         <div class="brand-emblem" aria-hidden="true">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           </svg>
         </div>
@@ -32,28 +43,42 @@
       </a>
 
       <div class="header-actions">
-        <button id="theme-toggle" class="btn btn-sm" type="button">Dark</button>
-        <a href="./index.html" class="btn btn-sm">
-          <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <button id="theme-toggle" class="btn btn-ghost btn-sm" type="button" aria-label="Toggle dark or light theme" title="Switch between dark and light mode">
+          Dark
+        </button>
+        <a href="./index.html" class="btn btn-ghost btn-sm" title="Open the public user portal">
+          <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
           <span>User Portal</span>
         </a>
-        <button id="admin-logout-btn" class="btn btn-sm btn-danger hidden" type="button">
-          Sign Out
+        <button id="admin-logout-btn" class="btn btn-danger btn-sm hidden" type="button" title="Sign out of the admin dashboard">
+          <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Sign Out</span>
         </button>
       </div>
     </div>
   </header>
 
+  <!-- Connection notice (shown if Firebase cannot be reached) -->
+  <div id="offline-banner" class="offline-banner hidden" role="alert">
+    <div class="alert-box alert-warning">
+      <span class="alert-icon" aria-hidden="true">⚠️</span>
+      <span>
+        <strong>Connection problem.</strong> The dashboard could not reach Firebase. Check your internet connection and
+        <button id="offline-retry-btn" class="link-btn" type="button">reload the page</button>.
+      </span>
+    </div>
+  </div>
+
   <!-- Auth Checking Loader -->
   <section id="admin-loading" class="loader-wrap" style="min-height:60vh;">
     <div class="spinner" aria-hidden="true"></div>
-    <p>Verifying admin permissions...</p>
+    <p>Verifying admin permissions…</p>
   </section>
 
   <!-- Admin Login Gate -->
   <main id="admin-auth-gate" class="auth-gate hidden">
     <div class="glass-card auth-card" style="background:var(--glass-bg-strong);">
-      <div class="auth-bismillah" style="text-align:center;color:var(--emerald-800);" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <div class="auth-bismillah" style="text-align:center;color:var(--gold-600);" dir="rtl" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
       <h1 class="auth-heading" style="text-align:center;">Admin Portal Sign In</h1>
       <p class="auth-subheading" style="text-align:center;">
         Sign in with an authorized administrator account to manage content.
@@ -61,35 +86,49 @@
 
       <div id="admin-auth-alert" class="alert-box hidden" role="alert"></div>
 
-      <form id="admin-login-form">
+      <form id="admin-login-form" novalidate>
         <div class="form-group">
-          <label class="form-label" for="admin-email">Admin Email</label>
+          <label class="form-label" for="admin-email">Admin Email <span class="required-mark">*</span></label>
           <input
             id="admin-email"
             class="form-control"
             type="email"
             placeholder="admin@example.com"
             required
+            autocomplete="email"
           />
         </div>
         <div class="form-group">
-          <label class="form-label" for="admin-password">Password</label>
-          <input
-            id="admin-password"
-            class="form-control"
-            type="password"
-            placeholder="Enter password"
-            required
-          />
+          <label class="form-label" for="admin-password">Password <span class="required-mark">*</span></label>
+          <div class="password-wrap">
+            <input
+              id="admin-password"
+              class="form-control"
+              type="password"
+              placeholder="Enter password"
+              required
+              autocomplete="current-password"
+            />
+            <button
+              class="password-toggle"
+              type="button"
+              data-password-toggle="admin-password"
+              aria-label="Show password"
+              title="Show or hide password"
+            >
+              <svg class="icon-svg icon-svg-sm icon-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="icon-svg icon-svg-sm icon-eye-off hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
         </div>
-        <button id="admin-login-submit" class="btn btn-primary" type="submit" style="width:100%;">
+        <button id="admin-login-submit" class="btn btn-primary" type="submit" style="width:100%;" title="Sign in and verify admin permissions">
           Admin Sign In
         </button>
       </form>
 
       <div class="auth-divider">or</div>
 
-      <button id="admin-google-btn" class="google-btn" type="button">
+      <button id="admin-google-btn" class="google-btn" type="button" title="Sign in securely with your Google account">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
           <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
@@ -103,7 +142,8 @@
 
   <!-- Unauthorized User Screen -->
   <main id="admin-denied" class="auth-gate hidden">
-    <div class="glass-card auth-card" style="max-width:560px;background:var(--glass-bg-strong);">
+    <div class="glass-card auth-card" style="max-width:580px;background:var(--glass-bg-strong);">
+      <div class="auth-bismillah" style="text-align:center;color:var(--gold-600);" dir="rtl" lang="ar">۞</div>
       <h1 class="auth-heading" style="text-align:center;">Admin Access Required</h1>
       <p class="auth-subheading" style="text-align:center;">
         You are signed in, but this account is not registered in the Firestore <code>admins</code> collection.
@@ -114,19 +154,27 @@
         <div style="margin-bottom:0.6rem;word-break:break-all;">
           <strong>Your UID:</strong> <code id="denied-uid"></code>
         </div>
-        <button id="copy-uid-btn" class="btn btn-sm" type="button">Copy UID</button>
+        <button id="copy-uid-btn" class="btn btn-sm" type="button" title="Copy your UID to the clipboard for pasting into Firebase Console">
+          <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Copy UID</span>
+        </button>
       </div>
 
-      <div class="alert-box alert-success" style="font-size:0.85rem;line-height:1.65;">
+      <div class="alert-box alert-success" style="font-size:0.85rem;line-height:1.7;display:block;">
         <strong>How to grant Admin access:</strong><br />
-        1. Open Firebase Console → Firestore Database.<br />
+        1. Open <strong>Firebase Console → Firestore Database</strong>.<br />
         2. Create or open the <code>admins</code> collection.<br />
         3. Add a document with <strong>Document ID</strong> set to your UID above and field <code>role: "admin"</code>, then refresh this page.
       </div>
 
-      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;justify-content:center;">
-        <a href="./index.html" class="btn">Back to User Portal</a>
-        <button id="denied-logout-btn" class="btn btn-danger" type="button">Sign Out</button>
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;justify-content:center;margin-top:1.1rem;">
+        <a href="./index.html" class="btn" title="Return to the public portal">
+          <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Back to User Portal</span>
+        </a>
+        <button id="denied-logout-btn" class="btn btn-danger" type="button" title="Sign out of this account">
+          Sign Out
+        </button>
       </div>
     </div>
   </main>
@@ -134,7 +182,7 @@
   <!-- Authenticated Admin Dashboard -->
   <main id="admin-dashboard" class="admin-layout hidden">
     <!-- Emerald Hero Banner -->
-    <section class="hero-banner" style="margin-bottom:1.35rem;">
+    <section class="hero-banner" style="margin-bottom:1.4rem;">
       <div class="hero-content">
         <div class="hero-badge">✦ Authorized Admin Control Panel</div>
         <h1 class="hero-title">Welcome, <span id="admin-name-display">Admin</span></h1>
@@ -145,52 +193,58 @@
 
       <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-end;gap:0.75rem;">
         <div class="hero-stats">
-          <div class="stat-pill">
+          <div class="stat-pill" title="Total posts stored in Firestore">
             <div id="admin-stat-posts" class="stat-value">0</div>
             <div class="stat-label">Total Posts</div>
           </div>
-          <div class="stat-pill">
+          <div class="stat-pill" title="Total user comments stored in Firestore">
             <div id="admin-stat-comments" class="stat-value">0</div>
             <div class="stat-label">Comments</div>
           </div>
-          <div class="stat-pill">
+          <div class="stat-pill" title="Default + custom categories">
             <div id="admin-stat-cats" class="stat-value">5</div>
             <div class="stat-label">Categories</div>
           </div>
         </div>
-        <button id="seed-sample-btn" class="btn btn-gold btn-sm" type="button">
+        <button id="seed-sample-btn" class="btn btn-gold btn-sm" type="button" title="Add 5 pre-verified sample Duas and rulings to Firestore">
           ✦ Load 5 Sample Authentic Duas &amp; Rulings
         </button>
       </div>
     </section>
 
     <!-- Dashboard Section Tabs -->
-    <div class="admin-tabs" role="tablist">
-      <button class="cat-pill active" data-admin-tab="posts" type="button">Posts &amp; Duas (CRUD)</button>
-      <button class="cat-pill" data-admin-tab="categories" type="button">Category Manager</button>
-      <button class="cat-pill" data-admin-tab="comments" type="button">Comment Moderation</button>
+    <div class="admin-tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="cat-pill active" data-admin-tab="posts" type="button" role="tab" aria-selected="true" title="Create, edit and delete posts and Duas">
+        📝 Posts &amp; Duas (CRUD)
+      </button>
+      <button class="cat-pill" data-admin-tab="categories" type="button" role="tab" aria-selected="false" title="Add, rename or remove content categories">
+        🗂️ Category Manager
+      </button>
+      <button class="cat-pill" data-admin-tab="comments" type="button" role="tab" aria-selected="false" title="Review and moderate user comments">
+        💬 Comment Moderation
+      </button>
     </div>
 
     <!-- TAB 1: Posts CRUD -->
     <section id="tab-panel-posts" class="admin-grid">
       <div class="glass-card panel-card">
         <div class="panel-title">
-          <span id="form-mode-title">Add New Dua or Article</span>
-          <button id="cancel-edit-btn" class="btn btn-sm btn-danger hidden" type="button">
-            Cancel Edit
+          <span class="title-inner" id="form-mode-title">Add New Dua or Article</span>
+          <button id="cancel-edit-btn" class="btn btn-sm btn-danger hidden" type="button" title="Discard changes and return to Add mode">
+            ✕ Cancel Edit
           </button>
         </div>
 
-        <form id="post-form">
+        <form id="post-form" novalidate>
           <input id="post-edit-id" type="hidden" value="" />
 
           <div class="form-group">
-            <label class="form-label" for="post-category">1. Category</label>
-            <select id="post-category" class="form-control" required></select>
+            <label class="form-label step-label" for="post-category"><span class="step-chip"><span>1</span></span> Category <span class="required-mark">*</span></label>
+            <select id="post-category" class="form-control" required title="Choose the section this content belongs to"></select>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="post-title">2. Title</label>
+            <label class="form-label step-label" for="post-title"><span class="step-chip"><span>2</span></span> Title <span class="required-mark">*</span></label>
             <input
               id="post-title"
               class="form-control"
@@ -201,54 +255,54 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="post-arabic">3. Arabic Text (with Harakat)</label>
+            <label class="form-label step-label" for="post-arabic"><span class="step-chip"><span>3</span></span> Arabic Text (with Harakat)</label>
             <textarea
               id="post-arabic"
               class="form-control arabic-textarea"
               dir="rtl"
               lang="ar"
               rows="3"
-              placeholder="Enter authentic Arabic text here..."
+              placeholder="اكتب النص العربي هنا…"
             ></textarea>
             <div id="arabic-live-preview-wrap" class="live-arabic-preview hidden">
-              <div class="section-tag" style="margin-bottom:0.35rem;">Live Arabic Preview:</div>
+              <div class="section-tag" style="margin-bottom:0.35rem;">✦ Live Arabic Preview</div>
               <div id="arabic-live-preview" class="arabic-text" dir="rtl" lang="ar"></div>
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="post-pronunciation">4. Pronunciation / Transliteration</label>
+            <label class="form-label step-label" for="post-pronunciation"><span class="step-chip"><span>4</span></span> Pronunciation / Transliteration</label>
             <textarea
               id="post-pronunciation"
               class="form-control"
               rows="2"
-              placeholder="Enter clear transliteration..."
+              placeholder="Enter clear transliteration…"
             ></textarea>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="post-meaning">5. Meaning / Translation</label>
+            <label class="form-label step-label" for="post-meaning"><span class="step-chip"><span>5</span></span> Meaning / Translation <span class="required-mark">*</span></label>
             <textarea
               id="post-meaning"
               class="form-control"
               rows="3"
-              placeholder="Enter accurate translation..."
+              placeholder="Enter accurate translation…"
               required
             ></textarea>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="post-explanation">6. Detailed Explanation &amp; Rulings</label>
+            <label class="form-label step-label" for="post-explanation"><span class="step-chip"><span>6</span></span> Detailed Explanation &amp; Rulings</label>
             <textarea
               id="post-explanation"
               class="form-control"
               rows="4"
-              placeholder="Enter explanation, virtues, and rulings according to the Salafi methodology..."
+              placeholder="Enter explanation, virtues, and rulings according to the Salafi methodology…"
             ></textarea>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="post-reference">7. Authentic Reference</label>
+            <label class="form-label step-label" for="post-reference"><span class="step-chip"><span>7</span></span> Authentic Reference <span class="required-mark">*</span></label>
             <input
               id="post-reference"
               class="form-control"
@@ -256,16 +310,34 @@
               placeholder="e.g. Sahih al-Bukhari 744, Sahih Muslim 399, Hisn al-Muslim"
               required
             />
+            <div class="field-hint">
+              <span aria-hidden="true">✦</span>
+              <span>Only cite verified sources — Sahih al-Bukhari, Sahih Muslim, or authentic books.</span>
+            </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label">8. Featured Image (Optional — ImgBB Upload)</label>
-            <div class="upload-box">
-              <input id="post-image-file" type="file" accept="image/*" style="max-width:100%;" />
-              <div id="upload-status-text" style="font-size:0.82rem;color:var(--text-muted);margin-top:0.45rem;">
+            <label class="form-label step-label"><span class="step-chip"><span>8</span></span> Featured Image (Optional — ImgBB Upload)</label>
+            <div id="upload-box" class="upload-box">
+              <div class="upload-box-inner">
+                <div class="upload-icon" aria-hidden="true">🖼️</div>
+                <div class="upload-title">Drag &amp; drop an image here</div>
+                <div class="upload-hint">
+                  JPG, PNG, GIF or WebP — up to 32 MB.<br />
+                  The image is uploaded directly to ImgBB hosting.
+                </div>
+                <label class="upload-file-label">
+                  <input id="post-image-file" type="file" accept="image/*" />
+                  <span class="btn btn-sm" title="Browse your device for an image">
+                    <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>Choose Image</span>
+                  </span>
+                </label>
+              </div>
+              <div id="upload-status-text" class="upload-progress-label">
                 Selecting an image automatically uploads it to ImgBB.
               </div>
-              <div id="upload-progress-wrap" class="upload-progress-track hidden">
+              <div id="upload-progress-wrap" class="upload-progress-track hidden" aria-hidden="true">
                 <div id="upload-progress-fill" class="upload-progress-fill"></div>
               </div>
             </div>
@@ -274,7 +346,7 @@
               id="post-image-url"
               class="form-control"
               type="url"
-              placeholder="Or paste an image URL directly (https://...)"
+              placeholder="Or paste an image URL directly (https://…)"
               style="margin-top:0.6rem;"
             />
 
@@ -285,13 +357,14 @@
                 class="btn btn-sm btn-danger"
                 type="button"
                 style="position:absolute;top:0.5rem;right:0.5rem;"
+                title="Remove this image from the post"
               >
                 ✕ Remove
               </button>
             </div>
           </div>
 
-          <button id="post-submit-btn" class="btn btn-primary" type="submit" style="width:100%;">
+          <button id="post-submit-btn" class="btn btn-primary" type="submit" style="width:100%;" title="Publish this post to the portal">
             Publish Post
           </button>
         </form>
@@ -299,13 +372,15 @@
 
       <div class="glass-card panel-card">
         <div class="panel-title">
-          <span>Published Posts</span>
+          <span class="title-inner">Published Posts</span>
           <input
             id="admin-post-search"
             class="form-control"
             type="search"
-            placeholder="Search posts..."
-            style="max-width:210px;padding:0.42rem 0.75rem;font-size:0.85rem;"
+            placeholder="Search posts…"
+            style="max-width:220px;padding:0.45rem 0.8rem;font-size:0.85rem;"
+            aria-label="Search published posts"
+            title="Filter the list below by title, text or reference"
           />
         </div>
         <div id="admin-post-list" class="admin-post-list">
@@ -319,27 +394,34 @@
     <!-- TAB 2: Category Manager -->
     <section id="tab-panel-categories" class="glass-card panel-card hidden">
       <div class="panel-title">
-        <span>Category Manager</span>
+        <span class="title-inner">Category Manager</span>
       </div>
 
-      <form id="category-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0.75rem;align-items:end;">
+      <form id="category-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0.75rem;align-items:end;" novalidate>
         <div class="form-group" style="margin-bottom:0;">
-          <label class="form-label" for="cat-id">Category ID (slug)</label>
+          <label class="form-label" for="cat-id">Category ID (slug) <span class="required-mark">*</span></label>
           <input id="cat-id" class="form-control" type="text" placeholder="e.g. fasting" required />
+          <div class="field-hint">
+            <span aria-hidden="true">✦</span>
+            <span>Lowercase letters, numbers, dashes.</span>
+          </div>
         </div>
         <div class="form-group" style="margin-bottom:0;">
-          <label class="form-label" for="cat-name-en">Category Name</label>
-          <input id="cat-name-en" class="form-control" type="text" placeholder="e.g. Fasting & Ramadan" required />
+          <label class="form-label" for="cat-name-en">Category Name <span class="required-mark">*</span></label>
+          <input id="cat-name-en" class="form-control" type="text" placeholder="e.g. Fasting &amp; Ramadan" required />
         </div>
         <div class="form-group" style="margin-bottom:0;">
           <label class="form-label" for="cat-icon">Icon (Emoji)</label>
-          <input id="cat-icon" class="form-control" type="text" value="🌙" maxlength="4" />
+          <input id="cat-icon" class="form-control" type="text" value="🌙" maxlength="4" title="A single emoji shown next to the category name" />
         </div>
         <div class="form-group" style="margin-bottom:0;">
           <label class="form-label" for="cat-order">Display Order</label>
-          <input id="cat-order" class="form-control" type="number" value="6" min="1" />
+          <input id="cat-order" class="form-control" type="number" value="6" min="1" title="Lower numbers appear first" />
         </div>
-        <button class="btn btn-primary" type="submit">Add Category</button>
+        <button class="btn btn-primary" type="submit" title="Save this category to Firestore">
+          <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Add Category</span>
+        </button>
       </form>
 
       <div id="category-manager-list" class="category-manager-list"></div>
@@ -348,18 +430,38 @@
     <!-- TAB 3: Comment Moderation -->
     <section id="tab-panel-comments" class="glass-card panel-card hidden">
       <div class="panel-title">
-        <span>User Comment Moderation</span>
+        <span class="title-inner">User Comment Moderation</span>
         <input
           id="admin-comment-search"
           class="form-control"
           type="search"
-          placeholder="Search comments or author..."
-          style="max-width:240px;padding:0.42rem 0.75rem;font-size:0.85rem;"
+          placeholder="Search comments or author…"
+          style="max-width:250px;padding:0.45rem 0.8rem;font-size:0.85rem;"
+          aria-label="Search comments"
+          title="Filter comments by author, text or post"
         />
       </div>
       <div id="admin-comment-list" class="admin-comment-list"></div>
     </section>
   </main>
+
+  <!-- Confirm Dialog (replaces window.confirm) -->
+  <div id="confirm-backdrop" class="confirm-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="confirm-modal">
+      <div id="confirm-icon" class="confirm-icon"><span aria-hidden="true">⚠️</span></div>
+      <h3 id="confirm-title" class="confirm-title">Are you sure?</h3>
+      <p id="confirm-message" class="confirm-message"></p>
+      <div class="confirm-actions">
+        <button id="confirm-cancel-btn" class="btn" type="button" title="Keep everything as it is">Cancel</button>
+        <button id="confirm-ok-btn" class="btn btn-danger" type="button" title="Confirm this action">Yes, continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back-to-top floating button -->
+  <button id="back-to-top" class="back-to-top" type="button" aria-label="Scroll back to top" title="Back to top">
+    <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+  </button>
 
   <script type="module" src="./js/admin-app.js"></script>
 </body>
