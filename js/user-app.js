@@ -103,6 +103,44 @@ const el = {
 // Initialize Theme
 initTheme("theme-toggle");
 
+// ---- Search normalisation: ignores Arabic harakat & letter variants ----
+const norm = (v) =>
+  String(v || "")
+    .normalize("NFKD")
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+    .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627")
+    .replace(/\u0649/g, "\u064A")
+    .toLowerCase();
+let searchTimer;
+
+// ---- Saved (bookmarked) posts, stored on this device ----
+const readLS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const writeLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } };
+state.bookmarks = new Set(readLS("aldaua_saved", []));
+
+// ---- Arabic text size ----
+let arScale = Number(readLS("aldaua_ar_scale", 1)) || 1;
+const applyArScale = () => document.documentElement.style.setProperty("--ar-scale", arScale);
+const stepArScale = (d) => {
+  arScale = Math.min(1.6, Math.max(0.8, +(arScale + d).toFixed(2)));
+  writeLS("aldaua_ar_scale", arScale);
+  applyArScale();
+};
+applyArScale();
+document.getElementById("ar-larger")?.addEventListener("click", () => stepArScale(0.1));
+document.getElementById("ar-smaller")?.addEventListener("click", () => stepArScale(-0.1));
+
+// ---- "/" focuses search, Esc clears it ----
+document.addEventListener("keydown", (e) => {
+  const typing = /input|textarea|select/i.test(document.activeElement?.tagName || "");
+  if (e.key === "/" && !typing && !el.userPortal.classList.contains("hidden")) {
+    e.preventDefault();
+    el.searchInput.focus();
+  } else if (e.key === "Escape" && document.activeElement === el.searchInput) {
+    el.searchClear.click();
+  }
+});
+
 // ============================================================================
 // Mobile Drawer & Navigation Controls
 // ============================================================================
@@ -465,6 +503,10 @@ function renderCategories() {
        <span>📚 সকল বিষয়</span>
        <span class="cat-count">${state.posts.length}</span>
      </button>`,
+    `<button class="cat-pill ${state.activeCategory === "saved" ? "active" : ""}" data-cat="saved" type="button">
+       <span>⭐ সংরক্ষিত</span>
+       <span class="cat-count">${state.bookmarks.size}</span>
+     </button>`,
     ...state.categories.map((cat) => {
       const count = counts.get(cat.id) || 0;
       const active = state.activeCategory === cat.id ? "active" : "";
@@ -496,9 +538,11 @@ function renderCategories() {
 }
 
 el.searchInput?.addEventListener("input", (e) => {
-  state.searchQuery = e.target.value.trim().toLowerCase();
-  el.searchClear.classList.toggle("hidden", !state.searchQuery);
-  renderPosts();
+  const raw = e.target.value.trim();
+  state.searchQuery = norm(raw);
+  el.searchClear.classList.toggle("hidden", !raw);
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(renderPosts, 120);
 });
 
 el.searchClear?.addEventListener("click", () => {
@@ -520,7 +564,9 @@ el.sortSelect?.addEventListener("change", (e) => {
 function getFilteredAndSortedPosts() {
   const q = state.searchQuery;
   const filtered = state.posts.filter((post) => {
-    if (state.activeCategory !== "all" && post.category !== state.activeCategory) {
+    if (state.activeCategory === "saved") {
+      if (!state.bookmarks.has(post.id)) return false;
+    } else if (state.activeCategory !== "all" && post.category !== state.activeCategory) {
       return false;
     }
     if (!q) return true;
@@ -536,9 +582,8 @@ function getFilteredAndSortedPosts() {
       cat.nameEn
     ]
       .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
-    return haystack.includes(q);
+      .join(" ");
+    return norm(haystack).includes(q);
   });
 
   filtered.sort((a, b) => {
@@ -559,6 +604,11 @@ function getFilteredAndSortedPosts() {
 function renderPosts() {
   const posts = getFilteredAndSortedPosts();
   el.statVisiblePosts.textContent = String(posts.length);
+  const meta = document.getElementById("result-meta");
+  if (meta) {
+    const raw = el.searchInput.value.trim();
+    meta.textContent = raw ? `“${raw}” এর জন্য ${posts.length.toLocaleString("bn-BD")}টি ফলাফল পাওয়া গেছে` : "";
+  }
 
   if (posts.length === 0) {
     el.postsGrid.innerHTML = `
@@ -688,6 +738,12 @@ function buildPostCardHtml(post) {
         </div>
 
         <div class="share-group">
+          <button
+            class="action-btn ${state.bookmarks.has(post.id) ? "active-saved" : ""}"
+            type="button"
+            data-action="bookmark"
+            data-post-id="${escapeHtml(post.id)}"
+          >${state.bookmarks.has(post.id) ? "★ সংরক্ষিত" : "☆ সংরক্ষণ"}</button>
           <button
             class="action-btn"
             type="button"
@@ -904,6 +960,20 @@ el.postsGrid?.addEventListener("click", async (e) => {
       "_blank",
       "noopener,noreferrer"
     );
+    return;
+  }
+
+  if (action === "bookmark" && postId) {
+    const saved = !state.bookmarks.has(postId);
+    saved ? state.bookmarks.add(postId) : state.bookmarks.delete(postId);
+    writeLS("aldaua_saved", [...state.bookmarks]);
+    showToast(saved ? "সংরক্ষণ তালিকায় যোগ হয়েছে।" : "সংরক্ষণ তালিকা থেকে সরানো হয়েছে।", "success");
+    renderCategories();
+    if (state.activeCategory === "saved") renderPosts();
+    else {
+      btn.classList.toggle("active-saved", saved);
+      btn.textContent = saved ? "★ সংরক্ষিত" : "☆ সংরক্ষণ";
+    }
     return;
   }
 

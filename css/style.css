@@ -1368,3 +1368,58 @@ textarea.form-control {
   }
 }
 
+
+/* ==========================================================================
+   v2 Premium Glass Layer (overrides above)
+   ========================================================================== */
+:root{--glass-blur:blur(24px) saturate(165%);--glass-hl:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.18);--ar-scale:1}
+[data-theme="dark"]{--glass-hl:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.03)}
+body{background-image:radial-gradient(60rem 40rem at 8% -5%,var(--bg-mesh-1),transparent 60%),radial-gradient(50rem 36rem at 100% 5%,var(--bg-mesh-2),transparent 60%),radial-gradient(55rem 40rem at 50% 110%,var(--bg-mesh-3),transparent 60%)}
+body::before{opacity:.05;background-image:radial-gradient(var(--emerald-mid) 1px,transparent 1.2px);background-size:22px 22px}
+.glass-card{box-shadow:var(--glass-shadow),var(--glass-hl);border-color:var(--glass-border)}
+.glass-subtle{box-shadow:var(--glass-hl)}
+.site-header{background:var(--glass-bg);box-shadow:0 8px 30px -18px rgba(6,78,59,.35),var(--glass-hl)}
+.btn{box-shadow:var(--glass-hl);backdrop-filter:blur(10px)}
+.btn-primary{box-shadow:0 8px 20px -8px rgba(6,95,70,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+:focus-visible{outline:2px solid var(--gold-accent);outline-offset:2px}
+
+/* Search-first toolbar (sticky on desktop) */
+.toolbar-panel{padding:1.1rem 1.25rem;border-radius:28px;gap:.85rem}
+@media(min-width:769px){.toolbar-panel{position:sticky;top:76px;z-index:40;background:var(--glass-bg-strong)}}
+.search-input{padding:1rem 4.2rem 1rem 3rem;font-size:1.05rem;min-height:56px;box-shadow:var(--glass-hl),0 10px 28px -16px rgba(6,78,59,.5)}
+.search-icon{left:1.15rem;font-size:1.1rem}
+.kbd-hint{position:absolute;right:3rem;top:50%;transform:translateY(-50%);font:600 .74rem/1 var(--font-bn);padding:.28rem .5rem;border-radius:7px;border:1px solid var(--glass-border);color:var(--text-muted);background:var(--glass-bg-subtle);pointer-events:none}
+.search-input:focus~.kbd-hint,.search-input:not(:placeholder-shown)~.kbd-hint{display:none}
+.search-row .form-control{min-height:56px;border-radius:var(--radius-pill);font-weight:600}
+.ar-size{display:inline-flex;align-items:center;gap:.25rem;padding:.25rem;border-radius:var(--radius-pill);border:1px solid var(--glass-border);background:var(--glass-bg-subtle)}
+.ar-size button{border:0;background:transparent;width:2.4rem;height:2.4rem;border-radius:50%;font-family:var(--font-ar);font-size:1.15rem;cursor:pointer;color:var(--emerald-deep)}
+.ar-size button:hover{background:var(--mint-tint)}
+.result-meta{min-height:1.4rem;margin:-.5rem .25rem 1rem;color:var(--text-muted);font-size:.9rem}
+.result-meta:empty{display:none}
+.cat-pill{box-shadow:var(--glass-hl)}
+.cat-pill.active .cat-count{background:rgba(255,255,255,.25)}
+
+/* Hero: calmer, below search */
+.hero-banner{background:linear-gradient(135deg,rgba(6,95,70,.16),rgba(212,175,55,.12)),var(--glass-bg)}
+.hero-title{letter-spacing:-.01em}
+
+/* Dua card */
+.dua-card{padding:1.6rem;border-radius:26px}
+.dua-card:hover{transform:translateY(-2px);box-shadow:var(--glass-shadow),var(--glass-hl),0 0 0 1px var(--glass-border-highlight)}
+.card-title{font-size:1.3rem}
+.arabic-box{background:linear-gradient(160deg,rgba(6,95,70,.1),rgba(212,175,55,.1));box-shadow:inset 0 0 0 4px var(--glass-bg-subtle),inset 0 0 0 5px var(--glass-border-highlight);padding:1.5rem 1.4rem 1.15rem}
+.arabic-text{font-size:calc(clamp(1.6rem,2.8vw,2rem)*var(--ar-scale));line-height:2.3}
+.pronunciation-box,.meaning-box{box-shadow:var(--glass-hl)}
+.action-btn{box-shadow:var(--glass-hl)}
+.action-btn.active-saved{background:var(--gold-soft);color:var(--gold-accent);border-color:var(--gold-accent)}
+
+/* Mobile */
+@media(max-width:768px){
+ .toolbar-panel{border-radius:22px;padding:.9rem}
+ .kbd-hint{display:none}
+ .search-row .form-control{width:100%}
+ .dua-card{padding:1.15rem;border-radius:22px}
+ .arabic-text{font-size:calc(clamp(1.5rem,5.2vw,1.85rem)*var(--ar-scale))}
+ .mobile-bottom-bar{margin:0 .6rem .6rem;border-radius:24px;border:1px solid var(--glass-border);box-shadow:var(--glass-shadow),var(--glass-hl)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
