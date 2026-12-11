@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>আল-দাওয়াহ | সহীহ দোয়া ও সালাফি ইলম পোর্টাল</title>
+  <meta
+    name="description"
+    content="কুরআন ও সহীহ সুন্নাহর আলোকে সালাফে সালেহীনের মানহাজ অনুযায়ী সালাত, যাকাত, হজ্জ, উমরাহ, সহীহ দোয়া ও মাসআলা-মাসায়েল।"
+  />
+
+  <!-- Google Fonts: Arabic (Amiri, Scheherazade New, Noto Naskh Arabic) & Bengali (Hind Siliguri, Noto Sans Bengali) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- Top Sticky Glass Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./index.html" class="brand">
+        <div class="brand-emblem" aria-hidden="true">☪</div>
+        <div class="brand-text">
+          <div class="brand-title">আল-দাওয়াহ (Al-Daua)</div>
+          <div class="brand-subtitle">কুরআন ও সহীহ সুন্নাহ ভিত্তিক ইলমি পোর্টাল</div>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn btn-sm" type="button" aria-label="থিম পরিবর্তন">
+          🌙 ডার্ক
+        </button>
+
+        <div id="user-chip" class="user-chip hidden desktop-only">
+          <div id="user-avatar" class="user-avatar">U</div>
+          <span id="user-display-name" class="user-name">ব্যবহারকারী</span>
+        </div>
+
+        <a href="./admin.html" class="btn btn-sm desktop-only" title="অ্যাডমিন প্যানেল">
+          🛡️ অ্যাডমিন
+        </a>
+
+        <button id="logout-btn" class="btn btn-sm btn-danger hidden desktop-only" type="button">
+          লগআউট
+        </button>
+
+        <button
+          id="mobile-menu-open"
+          class="btn btn-icon mobile-menu-btn"
+          type="button"
+          aria-label="মেনু খুলুন"
+        >
+          ☰
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Slide-out Navigation Drawer -->
+  <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop"></div>
+  <aside id="mobile-drawer" class="mobile-drawer" aria-label="মোবাইল নেভিগেশন">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <strong style="color:var(--emerald-deep);font-size:1.05rem;">মেনু ও ক্যাটাগরি</strong>
+      <button id="mobile-menu-close" class="btn btn-sm" type="button">✕</button>
+    </div>
+
+    <div id="mobile-user-info" class="glass-subtle hidden" style="padding:0.85rem;">
+      <div style="font-weight:700;" id="mobile-user-name">ব্যবহারকারী</div>
+      <div style="font-size:0.8rem;color:var(--text-muted);" id="mobile-user-email"></div>
+    </div>
+
+    <div id="mobile-category-list" style="display:flex;flex-direction:column;gap:0.45rem;"></div>
+
+    <hr style="border:none;border-top:1px solid var(--glass-border);" />
+
+    <a href="./admin.html" class="btn" style="justify-content:flex-start;">
+      🛡️ অ্যাডমিন ড্যাশবোর্ড
+    </a>
+
+    <button id="mobile-logout-btn" class="btn btn-danger hidden" type="button" style="justify-content:flex-start;">
+      🚪 লগআউট করুন
+    </button>
+  </aside>
+
+  <!-- Initial Auth Check Loader -->
+  <section id="auth-loading" class="loader-wrap" style="min-height:60vh;">
+    <div class="spinner" aria-hidden="true"></div>
+    <p>সেশন যাচাই করা হচ্ছে...</p>
+  </section>
+
+  <!-- Mandatory Authentication Gate -->
+  <main id="auth-gate" class="auth-gate hidden">
+    <div class="glass-card auth-card">
+      <div class="auth-bismillah" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <h1 class="auth-heading">স্বাগতম আল-দাওয়াহ পোর্টালে</h1>
+      <p class="auth-subheading">
+        সহীহ দোয়া, হাদীস ও সালাফি মানহাজের মাসআলা পড়তে অনুগ্রহ করে সাইন ইন করুন।
+      </p>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">
+          লগইন
+        </button>
+        <button id="tab-register" class="auth-tab" type="button" role="tab" aria-selected="false">
+          নতুন অ্যাকাউন্ট
+        </button>
+      </div>
+
+      <div id="auth-alert" class="alert-box hidden" role="alert"></div>
+
+      <!-- Login Form -->
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="login-email">ইমেইল</label>
+          <input
+            id="login-email"
+            class="form-control"
+            type="email"
+            placeholder="example@email.com"
+            required
+            autocomplete="email"
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">পাসওয়ার্ড</label>
+          <input
+            id="login-password"
+            class="form-control"
+            type="password"
+            placeholder="আপনার পাসওয়ার্ড লিখুন"
+            required
+            autocomplete="current-password"
+          />
+        </div>
+        <button id="login-submit-btn" class="btn btn-primary" type="submit" style="width:100%;">
+          সাইন ইন করুন
+        </button>
+        <div class="auth-footer-links">
+          <span>পাসওয়ার্ড ভুলে গেছেন?</span>
+          <button id="forgot-password-btn" class="link-btn" type="button">রিসেট লিংক পাঠান</button>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="hidden">
+        <div class="form-group">
+          <label class="form-label" for="register-name">আপনার নাম</label>
+          <input
+            id="register-name"
+            class="form-control"
+            type="text"
+            placeholder="যেমন: আব্দুল্লাহ আল-মামুন"
+            required
+            autocomplete="name"
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="register-email">ইমেইল</label>
+          <input
+            id="register-email"
+            class="form-control"
+            type="email"
+            placeholder="example@email.com"
+            required
+            autocomplete="email"
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="register-password">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+          <input
+            id="register-password"
+            class="form-control"
+            type="password"
+            minlength="6"
+            placeholder="একটি শক্তিশালী পাসওয়ার্ড দিন"
+            required
+            autocomplete="new-password"
+          />
+        </div>
+        <button id="register-submit-btn" class="btn btn-primary" type="submit" style="width:100%;">
+          অ্যাকাউন্ট তৈরি করুন
+        </button>
+      </form>
+
+      <div class="auth-divider">অথবা</div>
+
+      <button id="google-signin-btn" class="google-btn" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+          <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 8.9 0 10.9 0 13s.6 4.1 1.6 6l3.7-2.8z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
+        </svg>
+        <span>Google দিয়ে সাইন ইন করুন</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Authenticated User Portal -->
+  <main id="user-portal" class="portal-container hidden">
+    <!-- Hero Banner -->
+    <section class="glass-card hero-banner">
+      <div>
+        <div class="hero-badge">✦ কুরআন, সহীহ সুন্নাহ ও সালাফে সালেহীনের বুঝ অনুযায়ী</div>
+        <h1 class="hero-title">সহীহ দোয়া, যিকির ও ইসলামী জ্ঞান ভাণ্ডার</h1>
+        <p class="hero-desc">
+          প্রতিটি দোয়া ও মাসআলা বিশুদ্ধ আরবি মতন, নির্ভুল বাংলা উচ্চারণ, সরল অর্থ এবং সহীহ দলিলসহ সাজানো হয়েছে।
+        </p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-pill">
+          <div id="stat-total-posts" class="stat-value">0</div>
+          <div class="stat-label">মোট পোস্ট</div>
+        </div>
+        <div class="stat-pill">
+          <div id="stat-visible-posts" class="stat-value">0</div>
+          <div class="stat-label">প্রদর্শিত</div>
+        </div>
+        <div class="stat-pill">
+          <div id="stat-categories-count" class="stat-value">5</div>
+          <div class="stat-label">ক্যাটাগরি</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Category Filter Toolbar -->
+    <section class="glass-card toolbar-panel" aria-label="সার্চ ও ক্যাটাগরি ফিল্টার">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            placeholder="শিরোনাম, বাংলা উচ্চারণ, অর্থ বা দলিল দিয়ে খুঁজুন..."
+            aria-label="দোয়া বা প্রবন্ধ খুঁজুন"
+          />
+          <button id="search-clear" class="search-clear hidden" type="button" title="সার্চ মুছুন">
+            ✕
+          </button>
+        </div>
+
+        <select id="sort-select" class="form-control" style="width:auto;min-width:170px;" aria-label="সাজানোর ক্রম">
+          <option value="newest">সর্বশেষ প্রকাশিত</option>
+          <option value="popular">সর্বাধিক পছন্দকৃত</option>
+          <option value="oldest">পুরাতন থেকে নতুন</option>
+        </select>
+      </div>
+
+      <div id="category-pills" class="category-pills" role="navigation" aria-label="ক্যাটাগরি সমূহ">
+        <!-- Populated dynamically by user-app.js -->
+      </div>
+    </section>
+
+    <!-- Posts Grid -->
+    <section id="posts-grid" class="posts-grid" aria-live="polite">
+      <div class="loader-wrap" style="grid-column:1 / -1;">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>সহীহ দোয়া ও মাসআলা লোড হচ্ছে...</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav id="mobile-bottom-bar" class="mobile-bottom-bar hidden" aria-label="মোবাইল নিচের মেনু">
+    <button class="bottom-nav-item active" data-bottom-cat="all" type="button">
+      <span>🏠</span>
+      <span>সকল</span>
+    </button>
+    <button class="bottom-nav-item" data-bottom-cat="salat" type="button">
+      <span>🕌</span>
+      <span>সালাত</span>
+    </button>
+    <button class="bottom-nav-item" data-bottom-cat="authentic-duas" type="button">
+      <span>🤲</span>
+      <span>দোয়া</span>
+    </button>
+    <button class="bottom-nav-item" id="bottom-search-focus" type="button">
+      <span>🔍</span>
+      <span>খুঁজুন</span>
+    </button>
+  </nav>
+
+  <script type="module" src="./js/user-app.js"></script>
+</body>
+</html>
+

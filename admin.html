@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>অ্যাডমিন ড্যাশবোর্ড | আল-দাওয়াহ</title>
+
+  <!-- Google Fonts: Arabic & Bengali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="./index.html" class="brand">
+        <div class="brand-emblem" aria-hidden="true">🛡️</div>
+        <div class="brand-text">
+          <div class="brand-title">আল-দাওয়াহ অ্যাডমিন</div>
+          <div class="brand-subtitle">কনটেন্ট, ক্যাটাগরি ও মন্তব্য নিয়ন্ত্রণ প্যানেল</div>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn btn-sm" type="button">🌙 ডার্ক</button>
+        <a href="./index.html" class="btn btn-sm">🏠 ইউজার পোর্টাল</a>
+        <button id="admin-logout-btn" class="btn btn-sm btn-danger hidden" type="button">
+          লগআউট
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Auth Checking Loader -->
+  <section id="admin-loading" class="loader-wrap" style="min-height:60vh;">
+    <div class="spinner" aria-hidden="true"></div>
+    <p>অ্যাডমিন অনুমতি যাচাই করা হচ্ছে...</p>
+  </section>
+
+  <!-- Admin Login Gate -->
+  <main id="admin-auth-gate" class="auth-gate hidden">
+    <div class="glass-card auth-card">
+      <div class="auth-bismillah" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      <h1 class="auth-heading">অ্যাডমিন প্যানেল লগইন</h1>
+      <p class="auth-subheading">
+        শুধুমাত্র অনুমোদিত অ্যাডমিন অ্যাকাউন্ট দিয়ে প্রবেশ করুন।
+      </p>
+
+      <div id="admin-auth-alert" class="alert-box hidden" role="alert"></div>
+
+      <form id="admin-login-form">
+        <div class="form-group">
+          <label class="form-label" for="admin-email">অ্যাডমিন ইমেইল</label>
+          <input
+            id="admin-email"
+            class="form-control"
+            type="email"
+            placeholder="admin@example.com"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="admin-password">পাসওয়ার্ড</label>
+          <input
+            id="admin-password"
+            class="form-control"
+            type="password"
+            placeholder="পাসওয়ার্ড লিখুন"
+            required
+          />
+        </div>
+        <button id="admin-login-submit" class="btn btn-primary" type="submit" style="width:100%;">
+          অ্যাডমিন লগইন
+        </button>
+      </form>
+
+      <div class="auth-divider">অথবা</div>
+
+      <button id="admin-google-btn" class="google-btn" type="button">
+        <span>Google দিয়ে অ্যাডমিন লগইন</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- Unauthorized User Screen (Signed in, but not in `admins` collection) -->
+  <main id="admin-denied" class="auth-gate hidden">
+    <div class="glass-card auth-card" style="max-width:560px;">
+      <div style="text-align:center;font-size:2.4rem;margin-bottom:0.5rem;">🔒</div>
+      <h1 class="auth-heading">অ্যাডমিন অনুমতি পাওয়া যায়নি</h1>
+      <p class="auth-subheading">
+        আপনি সাইন ইন করেছেন, কিন্তু Firestore-এর <code>admins</code> কালেকশনে এই অ্যাকাউন্টটি যুক্ত নেই।
+      </p>
+
+      <div class="glass-subtle" style="padding:1rem;margin-bottom:1rem;font-size:0.88rem;">
+        <div style="margin-bottom:0.4rem;"><strong>ইমেইল:</strong> <span id="denied-email"></span></div>
+        <div style="margin-bottom:0.6rem;word-break:break-all;">
+          <strong>আপনার UID:</strong> <code id="denied-uid"></code>
+        </div>
+        <button id="copy-uid-btn" class="btn btn-sm" type="button">📋 UID কপি করুন</button>
+      </div>
+
+      <div class="alert-box alert-success" style="font-size:0.85rem;line-height:1.65;">
+        <strong>প্রথমবার অ্যাডমিন সেটআপ করবেন যেভাবে:</strong><br />
+        ১. Firebase Console → Firestore Database-এ যান।<br />
+        ২. <code>admins</code> নামে একটি নতুন Collection তৈরি করুন।<br />
+        ৩. Document ID হিসেবে উপরের আপনার <strong>UID</strong> দিন এবং <code>role: "admin"</code> ফিল্ড সেভ করে এই পেজ রিফ্রেশ করুন।
+      </div>
+
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;justify-content:center;">
+        <a href="./index.html" class="btn">🏠 ইউজার পোর্টালে ফিরে যান</a>
+        <button id="denied-logout-btn" class="btn btn-danger" type="button">অন্য অ্যাকাউন্টে লগইন</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Authenticated Admin Dashboard -->
+  <main id="admin-dashboard" class="admin-layout hidden">
+    <!-- Top Summary & Actions -->
+    <section class="glass-card hero-banner" style="margin-bottom:1.25rem;">
+      <div>
+        <div class="hero-badge">✦ অনুমোদিত অ্যাডমিন প্যানেল</div>
+        <h1 class="hero-title">স্বাগতম, <span id="admin-name-display">অ্যাডমিন</span></h1>
+        <p class="hero-desc">
+          নতুন সহীহ দোয়া ও মাসআলা প্রকাশ করুন, ImgBB-তে ছবি আপলোড করুন, ক্যাটাগরি সাজান এবং মন্তব্য মডারেট করুন।
+        </p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.65rem;">
+        <div class="hero-stats">
+          <div class="stat-pill">
+            <div id="admin-stat-posts" class="stat-value">0</div>
+            <div class="stat-label">মোট পোস্ট</div>
+          </div>
+          <div class="stat-pill">
+            <div id="admin-stat-comments" class="stat-value">0</div>
+            <div class="stat-label">মোট মন্তব্য</div>
+          </div>
+          <div class="stat-pill">
+            <div id="admin-stat-cats" class="stat-value">5</div>
+            <div class="stat-label">ক্যাটাগরি</div>
+          </div>
+        </div>
+        <button id="seed-sample-btn" class="btn btn-gold btn-sm" type="button">
+          ✨ নমুনা সহীহ দোয়া ও মাসআলা যোগ করুন
+        </button>
+      </div>
+    </section>
+
+    <!-- Dashboard Section Tabs -->
+    <div class="admin-tabs" role="tablist">
+      <button class="cat-pill active" data-admin-tab="posts" type="button">📝 পোস্ট ও দোয়া (CRUD)</button>
+      <button class="cat-pill" data-admin-tab="categories" type="button">🗂️ ক্যাটাগরি ম্যানেজার</button>
+      <button class="cat-pill" data-admin-tab="comments" type="button">💬 মন্তব্য মডারেশন</button>
+    </div>
+
+    <!-- TAB 1: Posts CRUD -->
+    <section id="tab-panel-posts" class="admin-grid">
+      <!-- Structured Content Form -->
+      <div class="glass-card panel-card">
+        <div class="panel-title">
+          <span id="form-mode-title">➕ নতুন দোয়া বা প্রবন্ধ যোগ করুন</span>
+          <button id="cancel-edit-btn" class="btn btn-sm btn-danger hidden" type="button">
+            এডিট বাতিল
+          </button>
+        </div>
+
+        <form id="post-form">
+          <input id="post-edit-id" type="hidden" value="" />
+
+          <!-- 1. Category -->
+          <div class="form-group">
+            <label class="form-label" for="post-category">১. ক্যাটাগরি (বিষয়)</label>
+            <select id="post-category" class="form-control" required></select>
+          </div>
+
+          <!-- 2. Title -->
+          <div class="form-group">
+            <label class="form-label" for="post-title">২. শিরোনাম (Title)</label>
+            <input
+              id="post-title"
+              class="form-control"
+              type="text"
+              placeholder="যেমন: সালাতের শুরুতে ছানা (তাকবীরে তাহরীমার পরের দোয়া)"
+              required
+            />
+          </div>
+
+          <!-- 3. Arabic Text with Live Font Preview -->
+          <div class="form-group">
+            <label class="form-label" for="post-arabic">৩. আরবি মতন (العربية - হারাকাতসহ)</label>
+            <textarea
+              id="post-arabic"
+              class="form-control arabic-textarea"
+              dir="rtl"
+              lang="ar"
+              rows="3"
+              placeholder="এখানে সহীহ আরবি দোয়া বা আয়াত লিখুন..."
+            ></textarea>
+            <div id="arabic-live-preview-wrap" class="live-arabic-preview hidden">
+              <div class="section-tag" style="margin-bottom:0.35rem;">লাইভ আরবি প্রিভিউ:</div>
+              <div id="arabic-live-preview" class="arabic-text" dir="rtl" lang="ar"></div>
+            </div>
+          </div>
+
+          <!-- 4. Bengali Pronunciation -->
+          <div class="form-group">
+            <label class="form-label" for="post-pronunciation">৪. বাংলা উচ্চারণ</label>
+            <textarea
+              id="post-pronunciation"
+              class="form-control"
+              rows="2"
+              placeholder="সঠিক বাংলা উচ্চারণ লিখুন..."
+            ></textarea>
+          </div>
+
+          <!-- 5. Bengali Meaning -->
+          <div class="form-group">
+            <label class="form-label" for="post-meaning">৫. বাংলা অর্থ</label>
+            <textarea
+              id="post-meaning"
+              class="form-control"
+              rows="3"
+              placeholder="সহজ ও বিশুদ্ধ বাংলা অনুবাদ লিখুন..."
+              required
+            ></textarea>
+          </div>
+
+          <!-- 6. Detailed Explanation & Masala -->
+          <div class="form-group">
+            <label class="form-label" for="post-explanation">৬. বিস্তারিত আলোচনা ও মাসআলা</label>
+            <textarea
+              id="post-explanation"
+              class="form-control"
+              rows="4"
+              placeholder="সালাফে সালেহীনের মানহাজ অনুযায়ী ফযিলত, বিধান ও ব্যাখ্যা লিখুন..."
+            ></textarea>
+          </div>
+
+          <!-- 7. Authentic Reference -->
+          <div class="form-group">
+            <label class="form-label" for="post-reference">৭. সহীহ দলিল ও রেফারেন্স</label>
+            <input
+              id="post-reference"
+              class="form-control"
+              type="text"
+              placeholder="যেমন: সহীহ বুখারী ৭৪৪, সহীহ মুসলিম ৫৯৮, হিসনুল মুসলিম"
+              required
+            />
+          </div>
+
+          <!-- ImgBB Image Upload -->
+          <div class="form-group">
+            <label class="form-label">৮. সংযুক্ত ছবি (ঐচ্ছিক - ImgBB আপলোড)</label>
+            <div class="upload-box">
+              <input id="post-image-file" type="file" accept="image/*" style="max-width:100%;" />
+              <div id="upload-status-text" style="font-size:0.82rem;color:var(--text-muted);margin-top:0.45rem;">
+                ছবি সিলেক্ট করলে স্বয়ংক্রিয়ভাবে ImgBB-তে আপলোড হবে।
+              </div>
+              <div id="upload-progress-wrap" class="upload-progress-track hidden">
+                <div id="upload-progress-fill" class="upload-progress-fill"></div>
+              </div>
+            </div>
+
+            <input
+              id="post-image-url"
+              class="form-control"
+              type="url"
+              placeholder="অথবা সরাসরি ছবির URL পেস্ট করুন (https://...)"
+              style="margin-top:0.6rem;"
+            />
+
+            <div id="admin-image-preview-wrap" class="admin-image-preview hidden">
+              <img id="admin-image-preview" alt="আপলোডকৃত ছবির প্রিভিউ" />
+              <button
+                id="remove-image-btn"
+                class="btn btn-sm btn-danger"
+                type="button"
+                style="position:absolute;top:0.5rem;right:0.5rem;"
+              >
+                ✕ ছবি সরান
+              </button>
+            </div>
+          </div>
+
+          <button id="post-submit-btn" class="btn btn-primary" type="submit" style="width:100%;">
+            💾 প্রকাশ করুন
+          </button>
+        </form>
+      </div>
+
+      <!-- Existing Posts List -->
+      <div class="glass-card panel-card">
+        <div class="panel-title">
+          <span>📚 প্রকাশিত পোস্টসমূহ</span>
+          <input
+            id="admin-post-search"
+            class="form-control"
+            type="search"
+            placeholder="পোস্ট খুঁজুন..."
+            style="max-width:210px;padding:0.42rem 0.75rem;font-size:0.85rem;"
+          />
+        </div>
+        <div id="admin-post-list" class="admin-post-list">
+          <div class="loader-wrap">
+            <div class="spinner" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Category Manager -->
+    <section id="tab-panel-categories" class="glass-card panel-card hidden">
+      <div class="panel-title">
+        <span>🗂️ ক্যাটাগরি ব্যবস্থাপনা</span>
+      </div>
+
+      <form id="category-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0.75rem;align-items:end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="cat-id">ক্যাটাগরি ID (ইংরেজি)</label>
+          <input id="cat-id" class="form-control" type="text" placeholder="যেমন: siyam" required />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="cat-name-bn">বাংলা নাম</label>
+          <input id="cat-name-bn" class="form-control" type="text" placeholder="যেমন: সিয়াম ও রমযান" required />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="cat-name-en">ইংরেজি নাম</label>
+          <input id="cat-name-en" class="form-control" type="text" placeholder="Siyam" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="cat-icon">আইকন (ইমোজি)</label>
+          <input id="cat-icon" class="form-control" type="text" value="🌙" maxlength="4" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="cat-order">ক্রম (Order)</label>
+          <input id="cat-order" class="form-control" type="number" value="6" min="1" />
+        </div>
+        <button class="btn btn-primary" type="submit">➕ ক্যাটাগরি যোগ</button>
+      </form>
+
+      <div id="category-manager-list" class="category-manager-list"></div>
+    </section>
+
+    <!-- TAB 3: Comment Moderation -->
+    <section id="tab-panel-comments" class="glass-card panel-card hidden">
+      <div class="panel-title">
+        <span>💬 ব্যবহারকারীদের মন্তব্য মডারেশন</span>
+        <input
+          id="admin-comment-search"
+          class="form-control"
+          type="search"
+          placeholder="মন্তব্য বা লেখক খুঁজুন..."
+          style="max-width:240px;padding:0.42rem 0.75rem;font-size:0.85rem;"
+        />
+      </div>
+      <div id="admin-comment-list" class="admin-comment-list"></div>
+    </section>
+  </main>
+
+  <script type="module" src="./js/admin-app.js"></script>
+</body>
+</html>
+
