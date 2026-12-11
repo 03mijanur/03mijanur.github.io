@@ -33,14 +33,28 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
 
 // ============================================================================
+// Crisp SVG Icons Helper
+// ============================================================================
+const ICONS = {
+  copy: '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  expand: '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+  like: '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>',
+  dislike: '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>',
+  comment: '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  share: '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+  link: '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+  book: '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+};
+
+// ============================================================================
 // Application State
 // ============================================================================
 const state = {
   user: null,
   categories: [...DEFAULT_CATEGORIES],
   posts: [],
-  votesByPost: new Map(), // postId -> { likes: number, dislikes: number, userVote: 'like'|'dislike'|null }
-  commentsByPost: new Map(), // postId -> Array<comment>
+  votesByPost: new Map(),
+  commentsByPost: new Map(),
   activeCategory: "all",
   searchQuery: "",
   sortBy: "newest",
@@ -89,9 +103,18 @@ const el = {
   searchInput: document.getElementById("search-input"),
   searchClear: document.getElementById("search-clear"),
   sortSelect: document.getElementById("sort-select"),
+  arFontDec: document.getElementById("ar-font-dec"),
+  arFontReset: document.getElementById("ar-font-reset"),
+  arFontInc: document.getElementById("ar-font-inc"),
   categoryPills: document.getElementById("category-pills"),
   mobileCategoryList: document.getElementById("mobile-category-list"),
   postsGrid: document.getElementById("posts-grid"),
+
+  readerModalBackdrop: document.getElementById("reader-modal-backdrop"),
+  readerModalClose: document.getElementById("reader-modal-close"),
+  readerModalCat: document.getElementById("reader-modal-cat"),
+  readerModalTitle: document.getElementById("reader-modal-title"),
+  readerModalBody: document.getElementById("reader-modal-body"),
 
   mobileMenuOpen: document.getElementById("mobile-menu-open"),
   mobileMenuClose: document.getElementById("mobile-menu-close"),
@@ -100,45 +123,59 @@ const el = {
   bottomSearchFocus: document.getElementById("bottom-search-focus")
 };
 
-// Initialize Theme
+// Initialize Theme & Arabic Font Scale
 initTheme("theme-toggle");
 
-// ---- Search normalisation: ignores Arabic harakat & letter variants ----
-const norm = (v) =>
-  String(v || "")
-    .normalize("NFKD")
-    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
-    .replace(/[\u0622\u0623\u0625\u0671]/g, "\u0627")
-    .replace(/\u0649/g, "\u064A")
-    .toLowerCase();
-let searchTimer;
+const SCALE_KEY = "salafi_ar_font_scale";
+let arScale = parseFloat(localStorage.getItem(SCALE_KEY) || "1");
+if (Number.isNaN(arScale) || arScale < 0.8 || arScale > 1.5) arScale = 1;
+document.documentElement.style.setProperty("--ar-scale", String(arScale));
 
-// ---- Saved (bookmarked) posts, stored on this device ----
-const readLS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-const writeLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } };
-state.bookmarks = new Set(readLS("aldaua_saved", []));
+function updateArabicScale(next) {
+  arScale = Math.min(1.45, Math.max(0.85, Number(next.toFixed(2))));
+  document.documentElement.style.setProperty("--ar-scale", String(arScale));
+  localStorage.setItem(SCALE_KEY, String(arScale));
+}
 
-// ---- Arabic text size ----
-let arScale = Number(readLS("aldaua_ar_scale", 1)) || 1;
-const applyArScale = () => document.documentElement.style.setProperty("--ar-scale", arScale);
-const stepArScale = (d) => {
-  arScale = Math.min(1.6, Math.max(0.8, +(arScale + d).toFixed(2)));
-  writeLS("aldaua_ar_scale", arScale);
-  applyArScale();
-};
-applyArScale();
-document.getElementById("ar-larger")?.addEventListener("click", () => stepArScale(0.1));
-document.getElementById("ar-smaller")?.addEventListener("click", () => stepArScale(-0.1));
+el.arFontDec?.addEventListener("click", () => updateArabicScale(arScale - 0.1));
+el.arFontReset?.addEventListener("click", () => updateArabicScale(1));
+el.arFontInc?.addEventListener("click", () => updateArabicScale(arScale + 0.1));
 
-// ---- "/" focuses search, Esc clears it ----
+// ============================================================================
+// Focus Reader Modal
+// ============================================================================
+function openReaderModal(post) {
+  const cat = getCategoryInfo(post.category);
+  el.readerModalCat.textContent = `${cat.icon} ${cat.nameBn}`;
+  el.readerModalTitle.textContent = post.title;
+  el.readerModalBody.innerHTML = buildPostSectionsHtml(post);
+  el.readerModalBackdrop.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function closeReaderModal() {
+  el.readerModalBackdrop.classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+el.readerModalClose?.addEventListener("click", closeReaderModal);
+el.readerModalBackdrop?.addEventListener("click", (e) => {
+  if (e.target === el.readerModalBackdrop) closeReaderModal();
+});
 document.addEventListener("keydown", (e) => {
-  const typing = /input|textarea|select/i.test(document.activeElement?.tagName || "");
-  if (e.key === "/" && !typing && !el.userPortal.classList.contains("hidden")) {
-    e.preventDefault();
-    el.searchInput.focus();
-  } else if (e.key === "Escape" && document.activeElement === el.searchInput) {
-    el.searchClear.click();
+  if (e.key === "Escape" && !el.readerModalBackdrop.classList.contains("hidden")) {
+    closeReaderModal();
   }
+});
+
+el.readerModalBody?.addEventListener("click", async (e) => {
+  const copyBtn = e.target.closest('[data-action="copy-arabic"]');
+  if (!copyBtn) return;
+  const postId = copyBtn.getAttribute("data-post-id");
+  const post = state.posts.find((p) => p.id === postId);
+  if (!post) return;
+  const ok = await copyToClipboard(post.arabicText);
+  showToast(ok ? "আরবি মতন কপি হয়েছে।" : "কপি করা যায়নি।", ok ? "success" : "error");
 });
 
 // ============================================================================
@@ -273,7 +310,7 @@ async function handleSignOut() {
   try {
     await signOut(auth);
     showToast("সফলভাবে লগআউট হয়েছেন।", "info");
-  } catch (err) {
+  } catch {
     showToast("লগআউট করতে সমস্যা হয়েছে।", "error");
   }
 }
@@ -347,7 +384,6 @@ onAuthStateChanged(auth, (user) => {
 function startRealtimeListeners() {
   cleanupListeners();
 
-  // 1. Categories Listener (merges Firestore custom categories with Salafi defaults)
   const unsubCats = onSnapshot(
     collection(db, "categories"),
     (snapshot) => {
@@ -367,13 +403,9 @@ function startRealtimeListeners() {
       renderCategories();
       renderPosts();
     },
-    (err) => {
-      console.warn("Categories listener:", err.message);
-      renderCategories();
-    }
+    () => renderCategories()
   );
 
-  // 2. Posts Listener
   const unsubPosts = onSnapshot(
     collection(db, "posts"),
     (snapshot) => {
@@ -389,13 +421,12 @@ function startRealtimeListeners() {
         const target = document.querySelector(`[data-post-id="${CSS.escape(state.highlightPostId)}"]`);
         if (target) {
           target.scrollIntoView({ behavior: "smooth", block: "center" });
-          target.style.borderColor = "var(--gold-accent)";
+          target.style.borderColor = "var(--gold-500)";
           state.highlightPostId = null;
         }
       }
     },
     (err) => {
-      console.error("Posts listener error:", err);
       el.postsGrid.innerHTML = `
         <div class="glass-card empty-state">
           <div class="empty-icon">⚠️</div>
@@ -406,52 +437,39 @@ function startRealtimeListeners() {
     }
   );
 
-  // 3. Votes Listener (single collection listener for all like/dislike counts)
-  const unsubVotes = onSnapshot(
-    collection(db, "votes"),
-    (snapshot) => {
-      const map = new Map();
-      snapshot.forEach((docSnap) => {
-        const v = docSnap.data();
-        if (!v.postId) return;
-        if (!map.has(v.postId)) {
-          map.set(v.postId, { likes: 0, dislikes: 0, userVote: null });
-        }
-        const entry = map.get(v.postId);
-        if (v.type === "like") entry.likes += 1;
-        if (v.type === "dislike") entry.dislikes += 1;
-        if (state.user && v.uid === state.user.uid) {
-          entry.userVote = v.type;
-        }
-      });
-      state.votesByPost = map;
-      updateAllVoteUI();
-    },
-    (err) => console.warn("Votes listener:", err.message)
-  );
+  const unsubVotes = onSnapshot(collection(db, "votes"), (snapshot) => {
+    const map = new Map();
+    snapshot.forEach((docSnap) => {
+      const v = docSnap.data();
+      if (!v.postId) return;
+      if (!map.has(v.postId)) {
+        map.set(v.postId, { likes: 0, dislikes: 0, userVote: null });
+      }
+      const entry = map.get(v.postId);
+      if (v.type === "like") entry.likes += 1;
+      if (v.type === "dislike") entry.dislikes += 1;
+      if (state.user && v.uid === state.user.uid) {
+        entry.userVote = v.type;
+      }
+    });
+    state.votesByPost = map;
+    updateAllVoteUI();
+  });
 
-  // 4. Comments Listener
-  const unsubComments = onSnapshot(
-    collection(db, "comments"),
-    (snapshot) => {
-      const map = new Map();
-      snapshot.forEach((docSnap) => {
-        const c = { id: docSnap.id, ...docSnap.data() };
-        if (!c.postId) return;
-        if (!map.has(c.postId)) map.set(c.postId, []);
-        map.get(c.postId).push(c);
-      });
-
-      // Sort newest first inside each post
-      map.forEach((arr) => {
-        arr.sort((a, b) => getMillis(b.createdAt) - getMillis(a.createdAt));
-      });
-
-      state.commentsByPost = map;
-      updateAllCommentsUI();
-    },
-    (err) => console.warn("Comments listener:", err.message)
-  );
+  const unsubComments = onSnapshot(collection(db, "comments"), (snapshot) => {
+    const map = new Map();
+    snapshot.forEach((docSnap) => {
+      const c = { id: docSnap.id, ...docSnap.data() };
+      if (!c.postId) return;
+      if (!map.has(c.postId)) map.set(c.postId, []);
+      map.get(c.postId).push(c);
+    });
+    map.forEach((arr) => {
+      arr.sort((a, b) => getMillis(b.createdAt) - getMillis(a.createdAt));
+    });
+    state.commentsByPost = map;
+    updateAllCommentsUI();
+  });
 
   state.unsubscribers.push(unsubCats, unsubPosts, unsubVotes, unsubComments);
 }
@@ -482,7 +500,6 @@ function selectCategory(catId) {
   renderCategories();
   renderPosts();
 
-  // Sync mobile bottom nav active indicators
   document.querySelectorAll("[data-bottom-cat]").forEach((btn) => {
     btn.classList.toggle("active", btn.getAttribute("data-bottom-cat") === catId);
   });
@@ -500,12 +517,8 @@ function renderCategories() {
 
   const pillsHtml = [
     `<button class="cat-pill ${state.activeCategory === "all" ? "active" : ""}" data-cat="all" type="button">
-       <span>📚 সকল বিষয়</span>
+       <span>সকল বিষয়</span>
        <span class="cat-count">${state.posts.length}</span>
-     </button>`,
-    `<button class="cat-pill ${state.activeCategory === "saved" ? "active" : ""}" data-cat="saved" type="button">
-       <span>⭐ সংরক্ষিত</span>
-       <span class="cat-count">${state.bookmarks.size}</span>
      </button>`,
     ...state.categories.map((cat) => {
       const count = counts.get(cat.id) || 0;
@@ -524,7 +537,6 @@ function renderCategories() {
     btn.addEventListener("click", () => selectCategory(btn.getAttribute("data-cat")));
   });
 
-  // Mobile drawer list
   if (el.mobileCategoryList) {
     el.mobileCategoryList.innerHTML = pillsHtml;
     el.mobileCategoryList.querySelectorAll("[data-cat]").forEach((btn) => {
@@ -538,11 +550,9 @@ function renderCategories() {
 }
 
 el.searchInput?.addEventListener("input", (e) => {
-  const raw = e.target.value.trim();
-  state.searchQuery = norm(raw);
-  el.searchClear.classList.toggle("hidden", !raw);
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(renderPosts, 120);
+  state.searchQuery = e.target.value.trim().toLowerCase();
+  el.searchClear.classList.toggle("hidden", !state.searchQuery);
+  renderPosts();
 });
 
 el.searchClear?.addEventListener("click", () => {
@@ -564,9 +574,7 @@ el.sortSelect?.addEventListener("change", (e) => {
 function getFilteredAndSortedPosts() {
   const q = state.searchQuery;
   const filtered = state.posts.filter((post) => {
-    if (state.activeCategory === "saved") {
-      if (!state.bookmarks.has(post.id)) return false;
-    } else if (state.activeCategory !== "all" && post.category !== state.activeCategory) {
+    if (state.activeCategory !== "all" && post.category !== state.activeCategory) {
       return false;
     }
     if (!q) return true;
@@ -582,8 +590,9 @@ function getFilteredAndSortedPosts() {
       cat.nameEn
     ]
       .filter(Boolean)
-      .join(" ");
-    return norm(haystack).includes(q);
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(q);
   });
 
   filtered.sort((a, b) => {
@@ -604,11 +613,6 @@ function getFilteredAndSortedPosts() {
 function renderPosts() {
   const posts = getFilteredAndSortedPosts();
   el.statVisiblePosts.textContent = String(posts.length);
-  const meta = document.getElementById("result-meta");
-  if (meta) {
-    const raw = el.searchInput.value.trim();
-    meta.textContent = raw ? `“${raw}” এর জন্য ${posts.length.toLocaleString("bn-BD")}টি ফলাফল পাওয়া গেছে` : "";
-  }
 
   if (posts.length === 0) {
     el.postsGrid.innerHTML = `
@@ -630,12 +634,7 @@ function renderPosts() {
   el.postsGrid.innerHTML = posts.map((post) => buildPostCardHtml(post)).join("");
 }
 
-function buildPostCardHtml(post) {
-  const cat = getCategoryInfo(post.category);
-  const voteInfo = state.votesByPost.get(post.id) || { likes: 0, dislikes: 0, userVote: null };
-  const comments = state.commentsByPost.get(post.id) || [];
-  const isCommentsOpen = state.openCommentPanels.has(post.id);
-
+function buildPostSectionsHtml(post) {
   const imageHtml = post.imageUrl
     ? `<div class="card-image-wrap">
          <img src="${escapeHtml(post.imageUrl)}" alt="${escapeHtml(post.title)}" loading="lazy" />
@@ -652,7 +651,7 @@ function buildPostCardHtml(post) {
              data-action="copy-arabic"
              data-post-id="${escapeHtml(post.id)}"
            >
-             📋 আরবি কপি
+             ${ICONS.copy} <span>আরবি কপি</span>
            </button>
          </div>
          <div class="arabic-text" dir="rtl" lang="ar">${formatMultilineHtml(post.arabicText)}</div>
@@ -661,14 +660,14 @@ function buildPostCardHtml(post) {
 
   const pronunciationHtml = post.pronunciationBn
     ? `<div class="pronunciation-box">
-         <div class="box-label">🗣️ বাংলা উচ্চারণ</div>
+         <div class="box-label">বাংলা উচ্চারণ</div>
          <div class="pronunciation-text"><strong>উচ্চারণ:</strong> ${formatMultilineHtml(post.pronunciationBn)}</div>
        </div>`
     : "";
 
   const meaningHtml = post.meaningBn
     ? `<div class="meaning-box">
-         <div class="box-label">🌿 বাংলা অর্থ</div>
+         <div class="box-label">বাংলা অর্থ</div>
          <div class="meaning-text"><strong>অর্থ:</strong> ${formatMultilineHtml(post.meaningBn)}</div>
        </div>`
     : "";
@@ -678,17 +677,26 @@ function buildPostCardHtml(post) {
       ? `<div class="explanation-box">
            ${
              post.explanation
-               ? `<div class="box-label">📖 ব্যাখ্যা ও মাসআলা</div>
+               ? `<div class="box-label">${ICONS.book} <span>ব্যাখ্যা ও মাসআলা</span></div>
                   <div class="explanation-text">${formatMultilineHtml(post.explanation)}</div>`
                : ""
            }
            ${
              post.reference
-               ? `<div class="reference-badge">📚 দলিল ও সূত্র: ${escapeHtml(post.reference)}</div>`
+               ? `<div class="reference-badge">${ICONS.book} <span>দলিল ও সূত্র: ${escapeHtml(post.reference)}</span></div>`
                : ""
            }
          </div>`
       : "";
+
+  return `${imageHtml}${arabicBoxHtml}${pronunciationHtml}${meaningHtml}${explanationHtml}`;
+}
+
+function buildPostCardHtml(post) {
+  const cat = getCategoryInfo(post.category);
+  const voteInfo = state.votesByPost.get(post.id) || { likes: 0, dislikes: 0, userVote: null };
+  const comments = state.commentsByPost.get(post.id) || [];
+  const isCommentsOpen = state.openCommentPanels.has(post.id);
 
   return `
     <article class="glass-card dua-card" data-post-id="${escapeHtml(post.id)}">
@@ -697,15 +705,20 @@ function buildPostCardHtml(post) {
           <span class="category-badge">${escapeHtml(cat.icon)} ${escapeHtml(cat.nameBn)}</span>
           <span class="card-date">${escapeHtml(formatDate(post.createdAt))}</span>
         </div>
+        <button
+          class="btn btn-sm"
+          type="button"
+          data-action="open-reader"
+          data-post-id="${escapeHtml(post.id)}"
+          title="ফোকাস মোডে পড়ুন"
+        >
+          ${ICONS.expand} <span>বড় ভিউ</span>
+        </button>
       </div>
 
       <h2 class="card-title">${escapeHtml(post.title)}</h2>
 
-      ${imageHtml}
-      ${arabicBoxHtml}
-      ${pronunciationHtml}
-      ${meaningHtml}
-      ${explanationHtml}
+      ${buildPostSectionsHtml(post)}
 
       <div class="card-actions">
         <div class="vote-group">
@@ -716,7 +729,7 @@ function buildPostCardHtml(post) {
             data-vote-type="like"
             data-post-id="${escapeHtml(post.id)}"
           >
-            👍 <span class="like-count">${voteInfo.likes}</span>
+            ${ICONS.like} <span class="like-count">${voteInfo.likes}</span>
           </button>
           <button
             class="action-btn ${voteInfo.userVote === "dislike" ? "active-dislike" : ""}"
@@ -725,7 +738,7 @@ function buildPostCardHtml(post) {
             data-vote-type="dislike"
             data-post-id="${escapeHtml(post.id)}"
           >
-            👎 <span class="dislike-count">${voteInfo.dislikes}</span>
+            ${ICONS.dislike} <span class="dislike-count">${voteInfo.dislikes}</span>
           </button>
           <button
             class="action-btn"
@@ -733,17 +746,11 @@ function buildPostCardHtml(post) {
             data-action="toggle-comments"
             data-post-id="${escapeHtml(post.id)}"
           >
-            💬 মন্তব্য (<span class="comment-count">${comments.length}</span>)
+            ${ICONS.comment} <span>মন্তব্য (<span class="comment-count">${comments.length}</span>)</span>
           </button>
         </div>
 
         <div class="share-group">
-          <button
-            class="action-btn ${state.bookmarks.has(post.id) ? "active-saved" : ""}"
-            type="button"
-            data-action="bookmark"
-            data-post-id="${escapeHtml(post.id)}"
-          >${state.bookmarks.has(post.id) ? "★ সংরক্ষিত" : "☆ সংরক্ষণ"}</button>
           <button
             class="action-btn"
             type="button"
@@ -751,7 +758,7 @@ function buildPostCardHtml(post) {
             data-post-id="${escapeHtml(post.id)}"
             title="সম্পূর্ণ দোয়া কপি করুন"
           >
-            📄 সম্পূর্ণ কপি
+            ${ICONS.copy} <span>সম্পূর্ণ কপি</span>
           </button>
           <button
             class="action-btn"
@@ -760,7 +767,7 @@ function buildPostCardHtml(post) {
             data-post-id="${escapeHtml(post.id)}"
             title="শেয়ার করুন"
           >
-            📤 শেয়ার
+            ${ICONS.share} <span>শেয়ার</span>
           </button>
           <button
             class="action-btn"
@@ -787,7 +794,7 @@ function buildPostCardHtml(post) {
             data-post-id="${escapeHtml(post.id)}"
             title="লিংক কপি করুন"
           >
-            🔗 লিংক
+            ${ICONS.link} <span>লিংক</span>
           </button>
         </div>
       </div>
@@ -890,12 +897,12 @@ function getPostShareUrl(postId) {
 }
 
 function buildFormattedDuaText(post) {
-  const lines = [`📌 ${post.title}`];
+  const lines = [`${post.title}`];
   if (post.arabicText) lines.push(`\n${post.arabicText}`);
   if (post.pronunciationBn) lines.push(`\nউচ্চারণ: ${post.pronunciationBn}`);
   if (post.meaningBn) lines.push(`\nঅর্থ: ${post.meaningBn}`);
   if (post.reference) lines.push(`\nদলিল: ${post.reference}`);
-  lines.push(`\n🔗 ${getPostShareUrl(post.id)}`);
+  lines.push(`\n${getPostShareUrl(post.id)}`);
   return lines.join("\n");
 }
 
@@ -906,6 +913,11 @@ el.postsGrid?.addEventListener("click", async (e) => {
   const action = btn.getAttribute("data-action");
   const postId = btn.getAttribute("data-post-id");
   const post = postId ? state.posts.find((p) => p.id === postId) : null;
+
+  if (action === "open-reader" && post) {
+    openReaderModal(post);
+    return;
+  }
 
   if (action === "copy-arabic" && post) {
     const ok = await copyToClipboard(post.arabicText);
@@ -960,20 +972,6 @@ el.postsGrid?.addEventListener("click", async (e) => {
       "_blank",
       "noopener,noreferrer"
     );
-    return;
-  }
-
-  if (action === "bookmark" && postId) {
-    const saved = !state.bookmarks.has(postId);
-    saved ? state.bookmarks.add(postId) : state.bookmarks.delete(postId);
-    writeLS("aldaua_saved", [...state.bookmarks]);
-    showToast(saved ? "সংরক্ষণ তালিকায় যোগ হয়েছে।" : "সংরক্ষণ তালিকা থেকে সরানো হয়েছে।", "success");
-    renderCategories();
-    if (state.activeCategory === "saved") renderPosts();
-    else {
-      btn.classList.toggle("active-saved", saved);
-      btn.textContent = saved ? "★ সংরক্ষিত" : "☆ সংরক্ষণ";
-    }
     return;
   }
 
@@ -1058,4 +1056,3 @@ el.postsGrid?.addEventListener("submit", async (e) => {
     submitBtn.disabled = false;
   }
 });
-
