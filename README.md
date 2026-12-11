@@ -110,14 +110,14 @@ service cloud.firestore {
 Because `admins` writes are locked from client apps for maximum security:
 
 1. Open `admin.html` in your browser and sign in (via Email/Password or Google) using the account you want to make Admin.
-2. You will see an **"অ্যাডমিন অনুমতি পাওয়া যায়নি"** screen displaying your **UID** with a **Copy UID** button.
+2. You will see an **"Admin Access Required"** screen displaying your **UID** with a **Copy UID** button.
 3. In Firebase Console → **Firestore Database → Data**:
    - Click **+ Start collection** and name it `admins`.
    - Set the **Document ID** to your copied **UID**.
    - Add a field: `role` (string) = `admin` (and optionally `email`).
    - Click **Save**.
 4. Refresh `admin.html` — you now have full access to the Admin Dashboard!
-5. Click **"✨ নমুনা সহীহ দোয়া ও মাসআলা যোগ করুন"** in the Admin Dashboard to populate 5 starter Salafi Duas & rulings immediately.
+5. Click **"✦ Load 5 Sample Authentic Duas & Rulings"** in the Admin Dashboard to populate 5 starter Salafi Duas & rulings immediately.
 
 ---
 

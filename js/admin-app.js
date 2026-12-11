@@ -108,7 +108,6 @@ const el = {
 
   categoryForm: document.getElementById("category-form"),
   catId: document.getElementById("cat-id"),
-  catNameBn: document.getElementById("cat-name-bn"),
   catNameEn: document.getElementById("cat-name-en"),
   catIcon: document.getElementById("cat-icon"),
   catOrder: document.getElementById("cat-order"),
@@ -148,7 +147,7 @@ el.adminLoginForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   el.adminAuthAlert.classList.add("hidden");
   el.adminLoginSubmit.disabled = true;
-  el.adminLoginSubmit.textContent = "যাচাই হচ্ছে...";
+  el.adminLoginSubmit.textContent = "Verifying...";
   try {
     await signInWithEmailAndPassword(
       auth,
@@ -159,7 +158,7 @@ el.adminLoginForm?.addEventListener("submit", async (e) => {
     showAdminAuthError(getAuthErrorMessage(err));
   } finally {
     el.adminLoginSubmit.disabled = false;
-    el.adminLoginSubmit.textContent = "অ্যাডমিন লগইন";
+    el.adminLoginSubmit.textContent = "Admin Sign In";
   }
 });
 
@@ -177,7 +176,7 @@ el.adminGoogleBtn?.addEventListener("click", async () => {
 
 async function handleSignOut() {
   await signOut(auth);
-  showToast("লগআউট সম্পন্ন হয়েছে।", "info");
+  showToast("Signed out successfully.", "info");
 }
 
 el.adminLogoutBtn?.addEventListener("click", handleSignOut);
@@ -186,7 +185,7 @@ el.deniedLogoutBtn?.addEventListener("click", handleSignOut);
 el.copyUidBtn?.addEventListener("click", async () => {
   const uid = el.deniedUid.textContent.trim();
   const ok = await copyToClipboard(uid);
-  showToast(ok ? "UID কপি হয়েছে।" : "কপি করা যায়নি।", ok ? "success" : "error");
+  showToast(ok ? "UID copied." : "Failed to copy.", ok ? "success" : "error");
 });
 
 function cleanupListeners() {
@@ -225,13 +224,13 @@ onAuthStateChanged(auth, async (user) => {
       el.adminDashboard.classList.remove("hidden");
       el.adminLogoutBtn.classList.remove("hidden");
       el.adminNameDisplay.textContent =
-        user.displayName || user.email?.split("@")[0] || "অ্যাডমিন";
+        user.displayName || user.email?.split("@")[0] || "Admin";
       startAdminListeners();
     } else {
       el.adminLoading.classList.add("hidden");
       el.adminDenied.classList.remove("hidden");
       el.adminLogoutBtn.classList.remove("hidden");
-      el.deniedEmail.textContent = user.email || "প্রযোজ্য নয়";
+      el.deniedEmail.textContent = user.email || "N/A";
       el.deniedUid.textContent = user.uid;
     }
   } catch (err) {
@@ -240,7 +239,7 @@ onAuthStateChanged(auth, async (user) => {
     el.adminLogoutBtn.classList.remove("hidden");
     el.deniedEmail.textContent = user.email || "";
     el.deniedUid.textContent = user.uid;
-    showToast("অ্যাডমিন যাচাইয়ে ত্রুটি: " + err.message, "error");
+    showToast("Admin verification error: " + err.message, "error");
   }
 });
 
@@ -250,7 +249,6 @@ onAuthStateChanged(auth, async (user) => {
 function startAdminListeners() {
   cleanupListeners();
 
-  // 1. Categories
   const unsubCats = onSnapshot(collection(db, "categories"), (snapshot) => {
     const merged = new Map();
     const customIds = new Set();
@@ -261,8 +259,7 @@ function startAdminListeners() {
       customIds.add(docSnap.id);
       merged.set(docSnap.id, {
         id: docSnap.id,
-        nameBn: d.nameBn || docSnap.id,
-        nameEn: d.nameEn || "",
+        name: d.name || d.nameEn || d.nameBn || docSnap.id,
         icon: d.icon || "📚",
         order: typeof d.order === "number" ? d.order : 99
       });
@@ -276,7 +273,6 @@ function startAdminListeners() {
     renderAdminPosts();
   });
 
-  // 2. Posts
   const unsubPosts = onSnapshot(collection(db, "posts"), (snapshot) => {
     const list = [];
     snapshot.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
@@ -286,7 +282,6 @@ function startAdminListeners() {
     renderAdminPosts();
   });
 
-  // 3. Comments
   const unsubComments = onSnapshot(collection(db, "comments"), (snapshot) => {
     const list = [];
     snapshot.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
@@ -338,7 +333,7 @@ el.removeImageBtn?.addEventListener("click", () => {
   el.postImageUrl.value = "";
   el.postImageFile.value = "";
   el.uploadProgressWrap.classList.add("hidden");
-  el.uploadStatusText.textContent = "ছবি সরানো হয়েছে।";
+  el.uploadStatusText.textContent = "Image removed.";
   updateImagePreview("");
 });
 
@@ -347,12 +342,12 @@ el.postImageFile?.addEventListener("change", (e) => {
   if (!file) return;
 
   if (!IMGBB_API_KEY || IMGBB_API_KEY === "YOUR_IMGBB_API_KEY") {
-    showToast("js/firebase-config.js ফাইলে IMGBB_API_KEY সেট করুন।", "error");
+    showToast("Please configure IMGBB_API_KEY in js/firebase-config.js.", "error");
     return;
   }
 
   if (file.size > 32 * 1024 * 1024) {
-    showToast("ছবির সাইজ ৩২ এমবি-র কম হতে হবে।", "error");
+    showToast("Image size must be under 32 MB.", "error");
     return;
   }
 
@@ -365,7 +360,7 @@ function uploadToImgBB(file) {
 
   el.uploadProgressWrap.classList.remove("hidden");
   el.uploadProgressFill.style.width = "0%";
-  el.uploadStatusText.textContent = "ImgBB-তে ছবি আপলোড হচ্ছে... 0%";
+  el.uploadStatusText.textContent = "Uploading image to ImgBB... 0%";
   el.postSubmitBtn.disabled = true;
 
   const xhr = new XMLHttpRequest();
@@ -375,7 +370,7 @@ function uploadToImgBB(file) {
     if (evt.lengthComputable) {
       const pct = Math.round((evt.loaded / evt.total) * 100);
       el.uploadProgressFill.style.width = `${pct}%`;
-      el.uploadStatusText.textContent = `ImgBB-তে ছবি আপলোড হচ্ছে... ${pct}%`;
+      el.uploadStatusText.textContent = `Uploading image to ImgBB... ${pct}%`;
     }
   });
 
@@ -388,21 +383,21 @@ function uploadToImgBB(file) {
         el.postImageUrl.value = imageUrl;
         updateImagePreview(imageUrl);
         el.uploadProgressFill.style.width = "100%";
-        el.uploadStatusText.textContent = "✅ ImgBB আপলোড সম্পন্ন হয়েছে!";
-        showToast("ছবি সফলভাবে ImgBB-তে আপলোড হয়েছে।", "success");
+        el.uploadStatusText.textContent = "ImgBB upload complete!";
+        showToast("Image uploaded to ImgBB successfully.", "success");
       } else {
-        throw new Error(res?.error?.message || "ImgBB আপলোড ব্যর্থ হয়েছে।");
+        throw new Error(res?.error?.message || "ImgBB upload failed.");
       }
     } catch (err) {
-      el.uploadStatusText.textContent = "❌ আপলোড ব্যর্থ: " + err.message;
-      showToast("ছবি আপলোড করা যায়নি: " + err.message, "error");
+      el.uploadStatusText.textContent = "Upload failed: " + err.message;
+      showToast("Image upload failed: " + err.message, "error");
     }
   });
 
   xhr.addEventListener("error", () => {
     el.postSubmitBtn.disabled = false;
-    el.uploadStatusText.textContent = "❌ নেটওয়ার্ক ত্রুটি, আবার চেষ্টা করুন।";
-    showToast("ImgBB সার্ভারে সংযোগ করা যায়নি।", "error");
+    el.uploadStatusText.textContent = "Network error while uploading to ImgBB.";
+    showToast("Could not connect to ImgBB.", "error");
   });
 
   xhr.send(formData);
@@ -414,13 +409,13 @@ function uploadToImgBB(file) {
 function resetPostForm() {
   el.postForm.reset();
   el.postEditId.value = "";
-  el.formModeTitle.textContent = "➕ নতুন দোয়া বা প্রবন্ধ যোগ করুন";
-  el.postSubmitBtn.textContent = "💾 প্রকাশ করুন";
+  el.formModeTitle.textContent = "Add New Dua or Article";
+  el.postSubmitBtn.textContent = "Publish Post";
   el.cancelEditBtn.classList.add("hidden");
   el.arabicLivePreviewWrap.classList.add("hidden");
   el.arabicLivePreview.innerHTML = "";
   el.uploadProgressWrap.classList.add("hidden");
-  el.uploadStatusText.textContent = "ছবি সিলেক্ট করলে স্বয়ংক্রিয়ভাবে ImgBB-তে আপলোড হবে।";
+  el.uploadStatusText.textContent = "Selecting an image automatically uploads it to ImgBB.";
   updateImagePreview("");
 }
 
@@ -435,8 +430,8 @@ el.postForm?.addEventListener("submit", async (e) => {
     category: el.postCategory.value,
     title: el.postTitle.value.trim(),
     arabicText: el.postArabic.value.trim(),
-    pronunciationBn: el.postPronunciation.value.trim(),
-    meaningBn: el.postMeaning.value.trim(),
+    pronunciation: el.postPronunciation.value.trim(),
+    meaning: el.postMeaning.value.trim(),
     explanation: el.postExplanation.value.trim(),
     reference: el.postReference.value.trim(),
     imageUrl: el.postImageUrl.value.trim(),
@@ -444,31 +439,31 @@ el.postForm?.addEventListener("submit", async (e) => {
     authorUid: state.user.uid
   };
 
-  if (!payload.title || !payload.meaningBn || !payload.reference) {
-    showToast("শিরোনাম, বাংলা অর্থ এবং সহীহ দলিল আবশ্যক।", "error");
+  if (!payload.title || !payload.meaning || !payload.reference) {
+    showToast("Title, Meaning, and Authentic Reference are required.", "error");
     return;
   }
 
   el.postSubmitBtn.disabled = true;
-  el.postSubmitBtn.textContent = editId ? "আপডেট হচ্ছে..." : "প্রকাশ হচ্ছে...";
+  el.postSubmitBtn.textContent = editId ? "Updating..." : "Publishing...";
 
   try {
     if (editId) {
       await updateDoc(doc(db, "posts", editId), payload);
-      showToast("পোস্ট সফলভাবে আপডেট হয়েছে।", "success");
+      showToast("Post updated successfully.", "success");
     } else {
       await addDoc(collection(db, "posts"), {
         ...payload,
         createdAt: serverTimestamp()
       });
-      showToast("নতুন পোস্ট সফলভাবে প্রকাশিত হয়েছে!", "success");
+      showToast("New post published successfully!", "success");
     }
     resetPostForm();
   } catch (err) {
-    showToast("সংরক্ষণ করতে সমস্যা হয়েছে: " + err.message, "error");
+    showToast("Failed to save post: " + err.message, "error");
   } finally {
     el.postSubmitBtn.disabled = false;
-    el.postSubmitBtn.textContent = el.postEditId.value ? "✅ আপডেট করুন" : "💾 প্রকাশ করুন";
+    el.postSubmitBtn.textContent = el.postEditId.value ? "Update Post" : "Publish Post";
   }
 });
 
@@ -481,7 +476,14 @@ function renderAdminPosts() {
   const q = state.postSearch;
   const filtered = state.posts.filter((p) => {
     if (!q) return true;
-    return [p.title, p.arabicText, p.pronunciationBn, p.meaningBn, p.reference, p.category]
+    return [
+      p.title,
+      p.arabicText,
+      p.pronunciation || p.pronunciationBn,
+      p.meaning || p.meaningBn,
+      p.reference,
+      p.category
+    ]
       .filter(Boolean)
       .join(" ")
       .toLowerCase()
@@ -491,7 +493,7 @@ function renderAdminPosts() {
   if (filtered.length === 0) {
     el.adminPostList.innerHTML = `
       <div style="text-align:center;padding:2rem;color:var(--text-muted);">
-        কোনো পোস্ট পাওয়া যায়নি। বাম দিকের ফর্ম থেকে নতুন পোস্ট যোগ করুন।
+        No posts found. Create a new post using the form on the left.
       </div>
     `;
     return;
@@ -500,7 +502,8 @@ function renderAdminPosts() {
   el.adminPostList.innerHTML = filtered
     .map((p) => {
       const cat = state.categories.find((c) => c.id === p.category);
-      const catLabel = cat ? `${cat.icon} ${cat.nameBn}` : p.category;
+      const catLabel = cat ? `${cat.icon} ${cat.name}` : p.category;
+      const meaning = p.meaning || p.meaningBn || "";
       return `
         <div class="admin-list-item">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
@@ -514,17 +517,17 @@ function renderAdminPosts() {
               : ""
           }
           <div style="font-size:0.86rem;color:var(--text-secondary);">
-            <strong>অর্থ:</strong> ${escapeHtml(p.meaningBn)}
+            <strong>Meaning:</strong> ${escapeHtml(meaning)}
           </div>
-          <div style="font-size:0.8rem;color:var(--gold-accent);font-weight:600;">
-            📚 ${escapeHtml(p.reference)}
+          <div style="font-size:0.8rem;color:var(--gold-600);font-weight:600;">
+            Reference: ${escapeHtml(p.reference)}
           </div>
           <div class="admin-item-actions">
             <button class="btn btn-sm" type="button" data-admin-edit="${escapeHtml(p.id)}">
-              ✏️ এডিট করুন
+              Edit
             </button>
             <button class="btn btn-sm btn-danger" type="button" data-admin-delete="${escapeHtml(p.id)}">
-              🗑️ মুছুন
+              Delete
             </button>
           </div>
         </div>
@@ -544,8 +547,8 @@ el.adminPostList?.addEventListener("click", async (e) => {
     el.postCategory.value = post.category || state.categories[0]?.id || "salat";
     el.postTitle.value = post.title || "";
     el.postArabic.value = post.arabicText || "";
-    el.postPronunciation.value = post.pronunciationBn || "";
-    el.postMeaning.value = post.meaningBn || "";
+    el.postPronunciation.value = post.pronunciation || post.pronunciationBn || "";
+    el.postMeaning.value = post.meaning || post.meaningBn || "";
     el.postExplanation.value = post.explanation || "";
     el.postReference.value = post.reference || "";
     el.postImageUrl.value = post.imageUrl || "";
@@ -558,8 +561,8 @@ el.adminPostList?.addEventListener("click", async (e) => {
       el.arabicLivePreviewWrap.classList.add("hidden");
     }
 
-    el.formModeTitle.textContent = "✏️ পোস্ট এডিট করুন";
-    el.postSubmitBtn.textContent = "✅ আপডেট করুন";
+    el.formModeTitle.textContent = "Edit Post";
+    el.postSubmitBtn.textContent = "Update Post";
     el.cancelEditBtn.classList.remove("hidden");
     el.postForm.scrollIntoView({ behavior: "smooth", block: "start" });
     return;
@@ -568,13 +571,13 @@ el.adminPostList?.addEventListener("click", async (e) => {
   const delBtn = e.target.closest("[data-admin-delete]");
   if (delBtn) {
     const id = delBtn.getAttribute("data-admin-delete");
-    if (!window.confirm("আপনি কি নিশ্চিতভাবে এই পোস্টটি মুছে ফেলতে চান?")) return;
+    if (!window.confirm("Are you sure you want to delete this post?")) return;
     try {
       await deleteDoc(doc(db, "posts", id));
       if (el.postEditId.value === id) resetPostForm();
-      showToast("পোস্টটি মুছে ফেলা হয়েছে।", "info");
+      showToast("Post deleted.", "info");
     } catch (err) {
-      showToast("মুছতে সমস্যা হয়েছে: " + err.message, "error");
+      showToast("Failed to delete post: " + err.message, "error");
     }
   }
 });
@@ -587,9 +590,7 @@ function renderCategoryDropdown() {
   el.postCategory.innerHTML = state.categories
     .map(
       (c) =>
-        `<option value="${escapeHtml(c.id)}">${escapeHtml(c.icon)} ${escapeHtml(c.nameBn)}${
-          c.nameEn ? ` (${escapeHtml(c.nameEn)})` : ""
-        }</option>`
+        `<option value="${escapeHtml(c.id)}">${escapeHtml(c.icon)} ${escapeHtml(c.name)}</option>`
     )
     .join("");
   if (currentVal && state.categories.some((c) => c.id === currentVal)) {
@@ -603,11 +604,11 @@ function renderCategoryManager() {
       const isCustom = state.customCategoryIds.has(c.id);
       return `
         <div class="glass-subtle" style="padding:0.65rem 0.9rem;display:flex;align-items:center;gap:0.65rem;">
-          <span>${escapeHtml(c.icon)} <strong>${escapeHtml(c.nameBn)}</strong> <small style="color:var(--text-muted);">(${escapeHtml(c.id)})</small></span>
+          <span>${escapeHtml(c.icon)} <strong>${escapeHtml(c.name)}</strong> <small style="color:var(--text-muted);">(${escapeHtml(c.id)})</small></span>
           ${
             isCustom
-              ? `<button class="btn btn-sm btn-danger" type="button" data-delete-cat="${escapeHtml(c.id)}">মুছুন</button>`
-              : `<span class="card-date">ডিফল্ট</span>`
+              ? `<button class="btn btn-sm btn-danger" type="button" data-delete-cat="${escapeHtml(c.id)}">Delete</button>`
+              : `<span class="card-date">Default</span>`
           }
         </div>
       `;
@@ -621,20 +622,18 @@ el.categoryForm?.addEventListener("submit", async (e) => {
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9-_]/g, "-");
-  const nameBn = el.catNameBn.value.trim();
-  const nameEn = el.catNameEn.value.trim();
+  const name = el.catNameEn.value.trim();
   const icon = el.catIcon.value.trim() || "📚";
   const order = parseInt(el.catOrder.value, 10) || 10;
 
-  if (!rawId || !nameBn) {
-    showToast("ক্যাটাগরি ID এবং বাংলা নাম আবশ্যক।", "error");
+  if (!rawId || !name) {
+    showToast("Category ID and Name are required.", "error");
     return;
   }
 
   try {
     await setDoc(doc(db, "categories", rawId), {
-      nameBn,
-      nameEn,
+      name,
       icon,
       order,
       updatedAt: serverTimestamp()
@@ -642,9 +641,9 @@ el.categoryForm?.addEventListener("submit", async (e) => {
     el.categoryForm.reset();
     el.catIcon.value = "🌙";
     el.catOrder.value = String(state.categories.length + 1);
-    showToast("ক্যাটাগরি সংরক্ষিত হয়েছে।", "success");
+    showToast("Category saved.", "success");
   } catch (err) {
-    showToast("ক্যাটাগরি যোগ করা যায়নি: " + err.message, "error");
+    showToast("Failed to add category: " + err.message, "error");
   }
 });
 
@@ -652,12 +651,12 @@ el.categoryManagerList?.addEventListener("click", async (e) => {
   const btn = e.target.closest("[data-delete-cat]");
   if (!btn) return;
   const catId = btn.getAttribute("data-delete-cat");
-  if (!window.confirm(`"${catId}" ক্যাটাগরিটি মুছতে চান?`)) return;
+  if (!window.confirm(`Delete category "${catId}"?`)) return;
   try {
     await deleteDoc(doc(db, "categories", catId));
-    showToast("ক্যাটাগরি মুছে ফেলা হয়েছে।", "info");
+    showToast("Category deleted.", "info");
   } catch (err) {
-    showToast("ক্যাটাগরি মোছা যায়নি: " + err.message, "error");
+    showToast("Failed to delete category: " + err.message, "error");
   }
 });
 
@@ -683,7 +682,7 @@ function renderAdminComments() {
   if (filtered.length === 0) {
     el.adminCommentList.innerHTML = `
       <div style="text-align:center;padding:2rem;color:var(--text-muted);">
-        কোনো মন্তব্য পাওয়া যায়নি।
+        No comments found.
       </div>
     `;
     return;
@@ -694,16 +693,16 @@ function renderAdminComments() {
       (c) => `
       <div class="admin-list-item">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-          <strong style="color:var(--emerald-deep);">${escapeHtml(c.authorName || "ব্যবহারকারী")}</strong>
+          <strong style="color:var(--emerald-800);">${escapeHtml(c.authorName || "User")}</strong>
           <span class="card-date">${escapeHtml(formatDate(c.createdAt))}</span>
         </div>
         <div style="font-size:0.8rem;color:var(--text-muted);">
-          পোস্ট: ${escapeHtml(c.postTitle || c.postId)}
+          Post: ${escapeHtml(c.postTitle || c.postId)}
         </div>
         <div class="comment-body">${formatMultilineHtml(c.text)}</div>
         <div>
           <button class="btn btn-sm btn-danger" type="button" data-mod-delete="${escapeHtml(c.id)}">
-            🗑️ মন্তব্য মুছুন
+            Delete Comment
           </button>
         </div>
       </div>
@@ -716,96 +715,96 @@ el.adminCommentList?.addEventListener("click", async (e) => {
   const btn = e.target.closest("[data-mod-delete]");
   if (!btn) return;
   const id = btn.getAttribute("data-mod-delete");
-  if (!window.confirm("এই মন্তব্যটি মুছে ফেলতে চান?")) return;
+  if (!window.confirm("Delete this comment?")) return;
   try {
     await deleteDoc(doc(db, "comments", id));
-    showToast("মন্তব্যটি মুছে ফেলা হয়েছে।", "info");
+    showToast("Comment deleted.", "info");
   } catch (err) {
-    showToast("মন্তব্য মোছা যায়নি: " + err.message, "error");
+    showToast("Failed to delete comment: " + err.message, "error");
   }
 });
 
 // ============================================================================
-// Authentic Salafi Sample Posts Seeder
+// Authentic Salafi Sample Posts Seeder (English)
 // ============================================================================
 const SAMPLE_SALAFI_POSTS = [
   {
     category: "salat",
-    title: "সালাতের শুরুতে ছানা (তাকবীরে তাহরীমার পরের দোয়া)",
+    title: "Opening Supplication of Prayer (Dua al-Istiftah / Thana)",
     arabicText:
       "سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، وَتَبَارَكَ اسْمُكَ، وَتَعَالَى جَدُّكَ، وَلَا إِلَهَ غَيْرُكَ",
-    pronunciationBn:
-      "সুবহানাকা আল্লাহুম্মা ওয়া বিহামদিকা, ওয়া তাবারাকাসমুকা, ওয়া তাআলা জাদ্দুকা, ওয়া লা ইলাহা গাইরুকা।",
-    meaningBn:
-      "হে আল্লাহ! আমি আপনার প্রশংসাসহ পবিত্রতা ঘোষণা করছি, আপনার নাম বরকতময়, আপনার মর্যাদা অতি উচ্চ এবং আপনি ছাড়া কোনো সত্য ইলাহ নেই।",
+    pronunciation:
+      "Subhanaka Allahumma wa bihamdika, wa tabarakasmuka, wa ta'ala jadduka, wa la ilaha ghayruk.",
+    meaning:
+      "Glory and praise be to You, O Allah. Blessed is Your Name, exalted is Your majesty, and there is no deity worthy of worship except You.",
     explanation:
-      "সালাতে তাকবীরে তাহরীমা (আল্লাহু আকবার) বলার পর সূরা ফাতিহা পড়ার পূর্বে এই ছানা পড়া সুন্নাহ। ইমাম ও একাকী সালাত আদায়কারী এবং মুক্তাদি সকলেই নীরবে এটি পাঠ করবেন।",
-    reference: "সহীহ মুসলিম ৩৯৯, সুনান আবু দাউদ ৭৭৫, হিসনুল মুসলিম",
+      "It is Sunnah to recite this opening supplication silently after the Takbir al-Ihram (saying Allahu Akbar to begin prayer) and before reciting Surah al-Fatihah. This applies to the Imam, the follower, and the one praying alone.",
+    reference: "Sahih Muslim 399, Sunan Abi Dawud 775, Hisn al-Muslim",
     imageUrl: ""
   },
   {
     category: "authentic-duas",
-    title: "সকাল ও সন্ধ্যার শ্রেষ্ঠ দোয়া (সাইয়্যিদুল ইস্তেগফার)",
+    title: "Sayyid al-Istighfar (The Chief Supplication for Forgiveness)",
     arabicText:
       "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
-    pronunciationBn:
-      "আল্লাহুম্মা আনতা রাব্বি লা ইলাহা ইল্লা আনতা, খালাকতানি ওয়া আনা আবদুকা, ওয়া আনা আলা আহদিকা ওয়া ওয়া’দিকা মাসতাতা’তু, আউযু বিকা মিন শাররি মা সানা’তু, আবুউ লাকা বিনি’মাতিকা আলাইয়্যা, ওয়া আবুউ বিযাম্বি ফাগফির লি ফাইন্নাহু লা ইয়াগফিরুয যুনুবা ইল্লা আনতা।",
-    meaningBn:
-      "হে আল্লাহ! আপনিই আমার রব, আপনি ব্যতীত কোনো সত্য উপাস্য নেই। আপনি আমাকে সৃষ্টি করেছেন এবং আমি আপনার বান্দা। আমি আমার সাধ্যানুযায়ী আপনার সাথে কৃত ওয়াদা ও অঙ্গীকারের ওপর অটল আছি। আমার কৃতকর্মের অনিষ্ট থেকে আপনার আশ্রয় চাই। আমার ওপর আপনার প্রদত্ত নেয়ামত স্বীকার করছি এবং আমার গুনাহও স্বীকার করছি। অতএব আপনি আমাকে ক্ষমা করুন, কেননা আপনি ছাড়া গুনাহ ক্ষমা করার আর কেউ নেই।",
+    pronunciation:
+      "Allahumma Anta Rabbi la ilaha illa Anta, khalaqtani wa ana 'abduka, wa ana 'ala 'ahdika wa wa'dika mastata'tu, a'udhu bika min sharri ma sana'tu, abu'u laka bini'matika 'alayya, wa abu'u bidhanbi faghfir li fa-innahu la yaghfirudh-dhunuba illa Anta.",
+    meaning:
+      "O Allah, You are my Lord, none has the right to be worshipped except You. You created me and I am Your servant, and I abide by Your covenant and promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favor upon me and I acknowledge my sin, so forgive me, for verily none can forgive sins except You.",
     explanation:
-      "রাসূলুল্লাহ (সা.) বলেছেন: যে ব্যক্তি দৃঢ় বিশ্বাসের সাথে দিনের বেলায় এটি পাঠ করবে এবং সন্ধ্যার আগেই মারা যাবে সে জান্নাতি হবে; আর যে রাতে দৃঢ় বিশ্বাসের সাথে পাঠ করবে এবং সকালের আগেই মারা যাবে সেও জান্নাতি হবে।",
-    reference: "সহীহ বুখারী ৬৩০৬, হিসনুল মুসলিম",
+      "The Prophet (peace and blessings of Allah be upon him) said: Whoever says this during the day with firm conviction and dies before evening will be among the people of Paradise; and whoever says it at night with firm conviction and dies before morning will be among the people of Paradise.",
+    reference: "Sahih al-Bukhari 6306, Hisn al-Muslim",
     imageUrl: ""
   },
   {
     category: "hajj-umrah",
-    title: "হজ্জ ও উমরাহর তালবিয়াহ",
+    title: "The Talbiyah of Hajj & Umrah",
     arabicText:
       "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ",
-    pronunciationBn:
-      "লাব্বাইক আল্লাহুম্মা লাব্বাইক, লাব্বাইকা লা শারীকা লাকা লাব্বাইক, ইন্নাল হামদা ওয়ান নি’মাতা লাকা ওয়াল মুলক, লা শারীকা লাক।",
-    meaningBn:
-      "আমি উপস্থিত হে আল্লাহ, আমি উপস্থিত! আমি উপস্থিত, আপনার কোনো শরীক নেই, আমি উপস্থিত! নিশ্চয়ই সকল প্রশংসা, নেয়ামত ও রাজত্ব আপনারই, আপনার কোনো শরীক নেই।",
+    pronunciation:
+      "Labbayk Allahumma labbayk, labbayka la sharika laka labbayk, innal-hamda wan-ni'mata laka wal-mulk, la sharika lak.",
+    meaning:
+      "Here I am, O Allah, here I am! Here I am, You have no partner, here I am! Verily all praise, grace, and sovereignty belong to You; You have no partner.",
     explanation:
-      "ইহরাম বাঁধার পর থেকে পুরুষরা উচ্চৈঃস্বরে এবং নারীরা নিচু স্বরে তালবিয়াহ পাঠ করবেন। এটি তাওহীদের ঘোষণা এবং হজ্জ-উমরাহর অন্যতম প্রধান শিআর (নিদর্শন)।",
-    reference: "সহীহ বুখারী ১৫৪৯, সহীহ মুসলিম ১১৮৪",
+      "Upon entering Ihram, men recite the Talbiyah aloud while women recite it softly. It is the pure proclamation of Tawhid (Islamic monotheism) and the central chant of Hajj and Umrah.",
+    reference: "Sahih al-Bukhari 1549, Sahih Muslim 1184",
     imageUrl: ""
   },
   {
     category: "zakat",
-    title: "যাকাত ফরয হওয়ার শর্ত ও নিসাব সংক্রান্ত মূলনীতি",
+    title: "Core Conditions and Nisab of Obligatory Zakat",
     arabicText:
       "وَأَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ ۚ وَمَا تُقَدِّمُوا لِأَنفُسِكُم مِّنْ خَيْرٍ تَجِدُوهُ عِندَ اللَّهِ",
-    pronunciationBn:
-      "ওয়া আকীমুস সালাতা ওয়া আতুয যাকাত; ওয়া মা তুকাদ্দিমু লিআনফুসিকুম মিন খাইরিন তাজিদুহু ইনদাল্লাহ।",
-    meaningBn:
-      "আর তোমরা সালাত কায়েম করো এবং যাকাত দাও। তোমরা নিজেদের জন্য যে উত্তম কাজ অগ্রিম প্রেরণ করবে, তা আল্লাহর নিকট পাবে।",
+    pronunciation:
+      "Wa aqimus-salata wa atuz-zakah; wa ma tuqaddimu li-anfusikum min khayrin tajiduhu 'indallah.",
+    meaning:
+      "And establish prayer and give Zakat, and whatever good you put forward for yourselves — you will find it with Allah.",
     explanation:
-      "ইসলামের পাঁচ স্তম্ভের অন্যতম হলো যাকাত। যাকাত ফরয হওয়ার শর্তাবলি: (১) মুসলিম হওয়া, (২) স্বাধীন হওয়া, (৩) নিসাব পরিমাণ সম্পদের মালিক হওয়া (সাড়ে সাত ভরি / ৮৫ গ্রাম স্বর্ণ অথবা সাড়ে বায়ান্ন তোলা / ৫৯৫ গ্রাম রৌপ্য বা এর সমমূল্যের অর্থ/ব্যবসায়িক পণ্য), এবং (৪) উক্ত সম্পদের ওপর পূর্ণ এক চান্দ্র বছর (হাওল) অতিবাহিত হওয়া। যাকাতের হার হলো ২.৫% (চল্লিশ ভাগের এক ভাগ)।",
-    reference: "সূরা আল-বাকারা ২:১১০, সহীহ বুখারী ১৪৪৭, সুনান আবু দাউদ ১৫৭৩",
+      "Zakat is one of the five pillars of Islam. It becomes obligatory when a Muslim possesses wealth reaching the Nisab threshold (85 grams of gold or 595 grams of silver, or equivalent cash/trade goods) for one full lunar year (Hawl). The obligatory rate is 2.5%.",
+    reference: "Surah al-Baqarah 2:110, Sahih al-Bukhari 1447, Sunan Abi Dawud 1573",
     imageUrl: ""
   },
   {
     category: "aqeedah-rulings",
-    title: "সকল ইবাদত একমাত্র আল্লাহর জন্য (তাওহীদে উলূহিয়্যাহ)",
+    title: "Directing All Worship Exclusively to Allah (Tawhid al-Uluhiyyah)",
     arabicText:
       "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
-    pronunciationBn: "ইয়্যাকা না’বুদু ওয়া ইয়্যাকা নাস্তাঈন।",
-    meaningBn:
-      "আমরা একমাত্র আপনারই ইবাদত করি এবং একমাত্র আপনারই নিকট সাহায্য প্রার্থনা করি।",
+    pronunciation: "Iyyaka na'budu wa iyyaka nasta'in.",
+    meaning:
+      "You alone we worship, and You alone we ask for help.",
     explanation:
-      "সালাফে সালেহীনের আকীদার মূল ভিত্তি হলো তাওহীদ। দোয়া, সিজদা, মান্নত, কুরবানি ও গায়েবি সাহায্য চাওয়াসহ সকল প্রকার ইবাদত একমাত্র আল্লাহ তাআলার জন্য নির্ধারিত। কোনো পীর, কবর বা মাজারের নিকট কিছু চাওয়া বা তাদের ওসিলায় দোয়া করা তাওহীদের পরিপন্থী ও শিরক।",
-    reference: "সূরা আল-ফাতিহা ১:৫, সুনান আত-তিরমিযী ২৫১৬ (হাসান সহীহ)",
+      "The foundation of the Salafi creed (Aqeedah) is pure Tawhid. All acts of worship—including supplication (Dua), prostration, vows, sacrifice, and seeking unseen aid—must be directed solely to Allah. Invoking saints, graves, or intermediaries is Major Shirk that nullifies Tawhid.",
+    reference: "Surah al-Fatihah 1:5, Jami' at-Tirmidhi 2516 (Hasan Sahih)",
     imageUrl: ""
   }
 ];
 
 el.seedSampleBtn?.addEventListener("click", async () => {
   if (!state.isAdmin || !state.user) return;
-  if (!window.confirm("৫টি সহীহ দোয়া ও মাসআলার নমুনা পোস্ট যোগ করতে চান?")) return;
+  if (!window.confirm("Add 5 sample authentic Duas & Salafi rulings to Firestore?")) return;
 
   el.seedSampleBtn.disabled = true;
-  el.seedSampleBtn.textContent = "যোগ করা হচ্ছে...";
+  el.seedSampleBtn.textContent = "Adding samples...";
   try {
     for (const item of SAMPLE_SALAFI_POSTS) {
       await addDoc(collection(db, "posts"), {
@@ -815,12 +814,11 @@ el.seedSampleBtn?.addEventListener("click", async () => {
         updatedAt: serverTimestamp()
       });
     }
-    showToast("৫টি সহীহ দোয়া ও মাসআলা সফলভাবে যোগ হয়েছে!", "success");
+    showToast("5 authentic Duas & rulings added successfully!", "success");
   } catch (err) {
-    showToast("নমুনা যোগ করতে সমস্যা হয়েছে: " + err.message, "error");
+    showToast("Failed to add samples: " + err.message, "error");
   } finally {
     el.seedSampleBtn.disabled = false;
-    el.seedSampleBtn.textContent = "✨ নমুনা সহীহ দোয়া ও মাসআলা যোগ করুন";
+    el.seedSampleBtn.textContent = "✦ Load 5 Sample Authentic Duas & Rulings";
   }
 });
-

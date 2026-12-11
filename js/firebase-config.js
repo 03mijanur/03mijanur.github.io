@@ -61,36 +61,31 @@ try {
 export const DEFAULT_CATEGORIES = [
   {
     id: "salat",
-    nameBn: "সালাত",
-    nameEn: "Salat",
+    name: "Salat",
     icon: "🕌",
     order: 1
   },
   {
     id: "zakat",
-    nameBn: "যাকাত",
-    nameEn: "Zakat",
+    name: "Zakat",
     icon: "⚖️",
     order: 2
   },
   {
     id: "hajj-umrah",
-    nameBn: "হজ্জ ও উমরাহ",
-    nameEn: "Hajj & Umrah",
+    name: "Hajj & Umrah",
     icon: "🕋",
     order: 3
   },
   {
     id: "authentic-duas",
-    nameBn: "সহীহ দোয়া ও যিকির",
-    nameEn: "Authentic Duas",
+    name: "Authentic Duas",
     icon: "🤲",
     order: 4
   },
   {
     id: "aqeedah-rulings",
-    nameBn: "আকীদা ও মাসআলা",
-    nameEn: "Aqeedah & Rulings",
+    name: "Aqeedah & Rulings",
     icon: "📖",
     order: 5
   }
@@ -114,21 +109,21 @@ export function escapeHtml(str) {
 }
 
 /**
- * Format multiline text into HTML paragraphs/line breaks safely.
+ * Format multiline text into HTML line breaks safely.
  */
 export function formatMultilineHtml(str) {
   return escapeHtml(str).replace(/\n/g, "<br>");
 }
 
 /**
- * Format Firestore Timestamp or Date into readable Bengali/English date.
+ * Format Firestore Timestamp or Date into readable English date/time.
  */
 export function formatDate(ts) {
-  if (!ts) return "এইমাত্র";
+  if (!ts) return "Just now";
   const date = typeof ts.toDate === "function" ? ts.toDate() : new Date(ts);
   if (Number.isNaN(date.getTime())) return "";
   try {
-    return new Intl.DateTimeFormat("bn-BD", {
+    return new Intl.DateTimeFormat("en-US", {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -207,9 +202,9 @@ export function initTheme(toggleBtnId = "theme-toggle") {
     if (!btn) return;
     btn.innerHTML =
       theme === "dark"
-        ? '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><span class="btn-label">লাইট</span>'
-        : '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-label">ডার্ক</span>';
-    btn.title = theme === "dark" ? "লাইট মোড চালু করুন" : "ডার্ক মোড চালু করুন";
+        ? '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><span class="btn-label">Light</span>'
+        : '<svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="btn-label">Dark</span>';
+    btn.title = theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode";
   };
 
   updateIcon(initialTheme);
@@ -226,31 +221,30 @@ export function initTheme(toggleBtnId = "theme-toggle") {
 }
 
 /**
- * Map Firebase Auth error codes to helpful Bengali messages.
+ * Map Firebase Auth error codes to clear English messages.
  */
 export function getAuthErrorMessage(error) {
   const code = error?.code || "";
   switch (code) {
     case "auth/invalid-email":
-      return "সঠিক ইমেইল ঠিকানা লিখুন।";
+      return "Please enter a valid email address.";
     case "auth/user-disabled":
-      return "এই অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে।";
+      return "This account has been disabled.";
     case "auth/user-not-found":
     case "auth/wrong-password":
     case "auth/invalid-credential":
-      return "ইমেইল বা পাসওয়ার্ড সঠিক নয়।";
+      return "Incorrect email or password.";
     case "auth/email-already-in-use":
-      return "এই ইমেইল দিয়ে ইতিমধ্যেই অ্যাকাউন্ট তৈরি করা আছে।";
+      return "An account with this email already exists.";
     case "auth/weak-password":
-      return "পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।";
+      return "Password must be at least 6 characters long.";
     case "auth/popup-closed-by-user":
-      return "Google লগইন পপআপটি বন্ধ করা হয়েছে।";
+      return "Google sign-in popup was closed.";
     case "auth/unauthorized-domain":
-      return "এই ডোমেইনটি Firebase Auth-এ অনুমোদিত নয়। Authorized Domains-এ ডোমেইন যোগ করুন।";
+      return "This domain is not authorized in Firebase Auth. Add it under Authorized Domains.";
     case "auth/network-request-failed":
-      return "ইন্টারনেট সংযোগ পরীক্ষা করুন।";
+      return "Network error. Please check your internet connection.";
     default:
-      return error?.message || "প্রমাণীকরণে একটি সমস্যা হয়েছে।";
+      return error?.message || "An authentication error occurred.";
   }
 }
-

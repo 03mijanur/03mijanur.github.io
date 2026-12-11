@@ -146,7 +146,7 @@ el.arFontInc?.addEventListener("click", () => updateArabicScale(arScale + 0.1));
 // ============================================================================
 function openReaderModal(post) {
   const cat = getCategoryInfo(post.category);
-  el.readerModalCat.textContent = `${cat.icon} ${cat.nameBn}`;
+  el.readerModalCat.textContent = `${cat.icon} ${cat.name}`;
   el.readerModalTitle.textContent = post.title;
   el.readerModalBody.innerHTML = buildPostSectionsHtml(post);
   el.readerModalBackdrop.classList.remove("hidden");
@@ -175,7 +175,7 @@ el.readerModalBody?.addEventListener("click", async (e) => {
   const post = state.posts.find((p) => p.id === postId);
   if (!post) return;
   const ok = await copyToClipboard(post.arabicText);
-  showToast(ok ? "আরবি মতন কপি হয়েছে।" : "কপি করা যায়নি।", ok ? "success" : "error");
+  showToast(ok ? "Arabic text copied." : "Failed to copy.", ok ? "success" : "error");
 });
 
 // ============================================================================
@@ -235,19 +235,19 @@ el.loginForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   clearAuthAlert();
   el.loginSubmitBtn.disabled = true;
-  el.loginSubmitBtn.textContent = "লগইন হচ্ছে...";
+  el.loginSubmitBtn.textContent = "Signing in...";
   try {
     await signInWithEmailAndPassword(
       auth,
       el.loginEmail.value.trim(),
       el.loginPassword.value
     );
-    showToast("সফলভাবে সাইন ইন সম্পন্ন হয়েছে।", "success");
+    showToast("Signed in successfully.", "success");
   } catch (err) {
     showAuthAlert(getAuthErrorMessage(err), "error");
   } finally {
     el.loginSubmitBtn.disabled = false;
-    el.loginSubmitBtn.textContent = "সাইন ইন করুন";
+    el.loginSubmitBtn.textContent = "Sign In";
   }
 });
 
@@ -259,35 +259,35 @@ el.registerForm?.addEventListener("submit", async (e) => {
   const password = el.registerPassword.value;
 
   if (!name) {
-    showAuthAlert("অনুগ্রহ করে আপনার নাম লিখুন।", "error");
+    showAuthAlert("Please enter your full name.", "error");
     return;
   }
 
   el.registerSubmitBtn.disabled = true;
-  el.registerSubmitBtn.textContent = "অ্যাকাউন্ট তৈরি হচ্ছে...";
+  el.registerSubmitBtn.textContent = "Creating account...";
   try {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(cred.user, { displayName: name });
     updateUserHeader(cred.user);
-    showToast("অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে!", "success");
+    showToast("Account created successfully!", "success");
   } catch (err) {
     showAuthAlert(getAuthErrorMessage(err), "error");
   } finally {
     el.registerSubmitBtn.disabled = false;
-    el.registerSubmitBtn.textContent = "অ্যাকাউন্ট তৈরি করুন";
+    el.registerSubmitBtn.textContent = "Create Account";
   }
 });
 
 el.forgotPasswordBtn?.addEventListener("click", async () => {
   const email = el.loginEmail.value.trim();
   if (!email) {
-    showAuthAlert("পাসওয়ার্ড রিসেট করতে প্রথমে উপরের ঘরে আপনার ইমেইল লিখুন।", "error");
+    showAuthAlert("Please enter your email address first to reset your password.", "error");
     el.loginEmail.focus();
     return;
   }
   try {
     await sendPasswordResetEmail(auth, email);
-    showAuthAlert("পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে।", "success");
+    showAuthAlert("Password reset link sent to your email.", "success");
   } catch (err) {
     showAuthAlert(getAuthErrorMessage(err), "error");
   }
@@ -298,7 +298,7 @@ el.googleSigninBtn?.addEventListener("click", async () => {
   el.googleSigninBtn.disabled = true;
   try {
     await signInWithPopup(auth, googleProvider);
-    showToast("Google দিয়ে সফলভাবে সাইন ইন হয়েছে।", "success");
+    showToast("Signed in with Google.", "success");
   } catch (err) {
     showAuthAlert(getAuthErrorMessage(err), "error");
   } finally {
@@ -309,9 +309,9 @@ el.googleSigninBtn?.addEventListener("click", async () => {
 async function handleSignOut() {
   try {
     await signOut(auth);
-    showToast("সফলভাবে লগআউট হয়েছেন।", "info");
+    showToast("Signed out successfully.", "info");
   } catch {
-    showToast("লগআউট করতে সমস্যা হয়েছে।", "error");
+    showToast("Failed to sign out.", "error");
   }
 }
 
@@ -323,7 +323,7 @@ el.mobileLogoutBtn?.addEventListener("click", () => {
 
 function updateUserHeader(user) {
   if (!user) return;
-  const displayName = user.displayName || user.email?.split("@")[0] || "ব্যবহারকারী";
+  const displayName = user.displayName || user.email?.split("@")[0] || "User";
   el.userDisplayName.textContent = displayName;
   el.mobileUserName.textContent = displayName;
   el.mobileUserEmail.textContent = user.email || "";
@@ -393,8 +393,7 @@ function startRealtimeListeners() {
         const data = docSnap.data();
         merged.set(docSnap.id, {
           id: docSnap.id,
-          nameBn: data.nameBn || docSnap.id,
-          nameEn: data.nameEn || "",
+          name: data.name || data.nameEn || data.nameBn || docSnap.id,
           icon: data.icon || "📚",
           order: typeof data.order === "number" ? data.order : 99
         });
@@ -430,7 +429,7 @@ function startRealtimeListeners() {
       el.postsGrid.innerHTML = `
         <div class="glass-card empty-state">
           <div class="empty-icon">⚠️</div>
-          <h3>তথ্য লোড করতে সমস্যা হয়েছে</h3>
+          <h3>Failed to load content</h3>
           <p style="color:var(--text-muted);margin-top:0.4rem;">${escapeHtml(err.message)}</p>
         </div>
       `;
@@ -488,11 +487,18 @@ function getCategoryInfo(catId) {
   return (
     state.categories.find((c) => c.id === catId) || {
       id: catId || "other",
-      nameBn: catId || "অন্যান্য",
-      nameEn: "",
+      name: catId || "Other",
       icon: "📖"
     }
   );
+}
+
+function getPostPronunciation(post) {
+  return post.pronunciation || post.pronunciationBn || "";
+}
+
+function getPostMeaning(post) {
+  return post.meaning || post.meaningBn || "";
 }
 
 function selectCategory(catId) {
@@ -517,7 +523,7 @@ function renderCategories() {
 
   const pillsHtml = [
     `<button class="cat-pill ${state.activeCategory === "all" ? "active" : ""}" data-cat="all" type="button">
-       <span>সকল বিষয়</span>
+       <span>All Topics</span>
        <span class="cat-count">${state.posts.length}</span>
      </button>`,
     ...state.categories.map((cat) => {
@@ -525,7 +531,7 @@ function renderCategories() {
       const active = state.activeCategory === cat.id ? "active" : "";
       return `
         <button class="cat-pill ${active}" data-cat="${escapeHtml(cat.id)}" type="button">
-          <span>${escapeHtml(cat.icon)} ${escapeHtml(cat.nameBn)}</span>
+          <span>${escapeHtml(cat.icon)} ${escapeHtml(cat.name)}</span>
           <span class="cat-count">${count}</span>
         </button>
       `;
@@ -582,12 +588,11 @@ function getFilteredAndSortedPosts() {
     const haystack = [
       post.title,
       post.arabicText,
-      post.pronunciationBn,
-      post.meaningBn,
+      getPostPronunciation(post),
+      getPostMeaning(post),
       post.explanation,
       post.reference,
-      cat.nameBn,
-      cat.nameEn
+      cat.name
     ]
       .filter(Boolean)
       .join(" ")
@@ -618,12 +623,12 @@ function renderPosts() {
     el.postsGrid.innerHTML = `
       <div class="glass-card empty-state">
         <div class="empty-icon">🕌</div>
-        <h3>কোনো দোয়া বা প্রবন্ধ পাওয়া যায়নি</h3>
+        <h3>No Duas or articles found</h3>
         <p style="color:var(--text-muted);margin-top:0.45rem;">
           ${
             state.posts.length === 0
-              ? "অ্যাডমিন প্যানেল থেকে নতুন সহীহ দোয়া ও মাসআলা প্রকাশ করা হলে এখানে দেখা যাবে।"
-              : "অন্য কোনো কীওয়ার্ড দিয়ে খুঁজুন অথবা 'সকল বিষয়' নির্বাচন করুন।"
+              ? "Posts published from the Admin Dashboard will appear here in real time."
+              : "Try another search keyword or select All Topics."
           }
         </p>
       </div>
@@ -635,6 +640,9 @@ function renderPosts() {
 }
 
 function buildPostSectionsHtml(post) {
+  const pronunciation = getPostPronunciation(post);
+  const meaning = getPostMeaning(post);
+
   const imageHtml = post.imageUrl
     ? `<div class="card-image-wrap">
          <img src="${escapeHtml(post.imageUrl)}" alt="${escapeHtml(post.title)}" loading="lazy" />
@@ -644,31 +652,31 @@ function buildPostSectionsHtml(post) {
   const arabicBoxHtml = post.arabicText
     ? `<div class="arabic-box">
          <div class="arabic-box-top">
-           <span class="section-tag">✦ আরবি মতন (العربية)</span>
+           <span class="section-tag">✦ Arabic Text (العربية)</span>
            <button
              class="btn btn-sm"
              type="button"
              data-action="copy-arabic"
              data-post-id="${escapeHtml(post.id)}"
            >
-             ${ICONS.copy} <span>আরবি কপি</span>
+             ${ICONS.copy} <span>Copy Arabic</span>
            </button>
          </div>
          <div class="arabic-text" dir="rtl" lang="ar">${formatMultilineHtml(post.arabicText)}</div>
        </div>`
     : "";
 
-  const pronunciationHtml = post.pronunciationBn
+  const pronunciationHtml = pronunciation
     ? `<div class="pronunciation-box">
-         <div class="box-label">বাংলা উচ্চারণ</div>
-         <div class="pronunciation-text"><strong>উচ্চারণ:</strong> ${formatMultilineHtml(post.pronunciationBn)}</div>
+         <div class="box-label">Pronunciation / Transliteration</div>
+         <div class="pronunciation-text"><strong>Transliteration:</strong> ${formatMultilineHtml(pronunciation)}</div>
        </div>`
     : "";
 
-  const meaningHtml = post.meaningBn
+  const meaningHtml = meaning
     ? `<div class="meaning-box">
-         <div class="box-label">বাংলা অর্থ</div>
-         <div class="meaning-text"><strong>অর্থ:</strong> ${formatMultilineHtml(post.meaningBn)}</div>
+         <div class="box-label">Translation / Meaning</div>
+         <div class="meaning-text"><strong>Meaning:</strong> ${formatMultilineHtml(meaning)}</div>
        </div>`
     : "";
 
@@ -677,13 +685,13 @@ function buildPostSectionsHtml(post) {
       ? `<div class="explanation-box">
            ${
              post.explanation
-               ? `<div class="box-label">${ICONS.book} <span>ব্যাখ্যা ও মাসআলা</span></div>
+               ? `<div class="box-label">${ICONS.book} <span>Explanation &amp; Rulings</span></div>
                   <div class="explanation-text">${formatMultilineHtml(post.explanation)}</div>`
                : ""
            }
            ${
              post.reference
-               ? `<div class="reference-badge">${ICONS.book} <span>দলিল ও সূত্র: ${escapeHtml(post.reference)}</span></div>`
+               ? `<div class="reference-badge">${ICONS.book} <span>Authentic Source: ${escapeHtml(post.reference)}</span></div>`
                : ""
            }
          </div>`
@@ -702,7 +710,7 @@ function buildPostCardHtml(post) {
     <article class="glass-card dua-card" data-post-id="${escapeHtml(post.id)}">
       <div class="card-header">
         <div class="card-meta">
-          <span class="category-badge">${escapeHtml(cat.icon)} ${escapeHtml(cat.nameBn)}</span>
+          <span class="category-badge">${escapeHtml(cat.icon)} ${escapeHtml(cat.name)}</span>
           <span class="card-date">${escapeHtml(formatDate(post.createdAt))}</span>
         </div>
         <button
@@ -710,9 +718,9 @@ function buildPostCardHtml(post) {
           type="button"
           data-action="open-reader"
           data-post-id="${escapeHtml(post.id)}"
-          title="ফোকাস মোডে পড়ুন"
+          title="Open Focus Reader"
         >
-          ${ICONS.expand} <span>বড় ভিউ</span>
+          ${ICONS.expand} <span>Focus View</span>
         </button>
       </div>
 
@@ -746,7 +754,7 @@ function buildPostCardHtml(post) {
             data-action="toggle-comments"
             data-post-id="${escapeHtml(post.id)}"
           >
-            ${ICONS.comment} <span>মন্তব্য (<span class="comment-count">${comments.length}</span>)</span>
+            ${ICONS.comment} <span>Comments (<span class="comment-count">${comments.length}</span>)</span>
           </button>
         </div>
 
@@ -756,25 +764,25 @@ function buildPostCardHtml(post) {
             type="button"
             data-action="copy-full"
             data-post-id="${escapeHtml(post.id)}"
-            title="সম্পূর্ণ দোয়া কপি করুন"
+            title="Copy full Dua"
           >
-            ${ICONS.copy} <span>সম্পূর্ণ কপি</span>
+            ${ICONS.copy} <span>Copy Dua</span>
           </button>
           <button
             class="action-btn"
             type="button"
             data-action="share-native"
             data-post-id="${escapeHtml(post.id)}"
-            title="শেয়ার করুন"
+            title="Share"
           >
-            ${ICONS.share} <span>শেয়ার</span>
+            ${ICONS.share} <span>Share</span>
           </button>
           <button
             class="action-btn"
             type="button"
             data-action="share-whatsapp"
             data-post-id="${escapeHtml(post.id)}"
-            title="হোয়াটসঅ্যাপে শেয়ার"
+            title="Share on WhatsApp"
           >
             WhatsApp
           </button>
@@ -783,7 +791,7 @@ function buildPostCardHtml(post) {
             type="button"
             data-action="share-facebook"
             data-post-id="${escapeHtml(post.id)}"
-            title="ফেসবুকে শেয়ার"
+            title="Share on Facebook"
           >
             Facebook
           </button>
@@ -792,9 +800,9 @@ function buildPostCardHtml(post) {
             type="button"
             data-action="copy-link"
             data-post-id="${escapeHtml(post.id)}"
-            title="লিংক কপি করুন"
+            title="Copy link"
           >
-            ${ICONS.link} <span>লিংক</span>
+            ${ICONS.link} <span>Link</span>
           </button>
         </div>
       </div>
@@ -805,10 +813,10 @@ function buildPostCardHtml(post) {
             class="comment-input"
             type="text"
             maxlength="1000"
-            placeholder="আপনার সুন্দর মন্তব্য লিখুন..."
+            placeholder="Write a comment..."
             required
           />
-          <button class="btn btn-primary btn-sm" type="submit">পাঠান</button>
+          <button class="btn btn-primary btn-sm" type="submit">Post</button>
         </form>
         <div class="comment-list" data-comment-list="${escapeHtml(post.id)}">
           ${buildCommentsListHtml(comments)}
@@ -821,7 +829,7 @@ function buildPostCardHtml(post) {
 function buildCommentsListHtml(comments) {
   if (!comments || comments.length === 0) {
     return `<p style="font-size:0.84rem;color:var(--text-muted);text-align:center;padding:0.4rem 0;">
-      এখনো কোনো মন্তব্য নেই। প্রথম মন্তব্যটি করুন।
+      No comments yet. Be the first to comment.
     </p>`;
   }
 
@@ -831,7 +839,7 @@ function buildCommentsListHtml(comments) {
       return `
         <div class="comment-item">
           <div class="comment-top">
-            <span class="comment-author">${escapeHtml(c.authorName || "ব্যবহারকারী")}</span>
+            <span class="comment-author">${escapeHtml(c.authorName || "User")}</span>
             <div style="display:flex;align-items:center;gap:0.5rem;">
               <span class="comment-time">${escapeHtml(formatDate(c.createdAt))}</span>
               ${
@@ -841,7 +849,7 @@ function buildCommentsListHtml(comments) {
                        type="button"
                        data-action="delete-comment"
                        data-comment-id="${escapeHtml(c.id)}"
-                     >মুছুন</button>`
+                     >Delete</button>`
                   : ""
               }
             </div>
@@ -897,11 +905,13 @@ function getPostShareUrl(postId) {
 }
 
 function buildFormattedDuaText(post) {
+  const pronunciation = getPostPronunciation(post);
+  const meaning = getPostMeaning(post);
   const lines = [`${post.title}`];
   if (post.arabicText) lines.push(`\n${post.arabicText}`);
-  if (post.pronunciationBn) lines.push(`\nউচ্চারণ: ${post.pronunciationBn}`);
-  if (post.meaningBn) lines.push(`\nঅর্থ: ${post.meaningBn}`);
-  if (post.reference) lines.push(`\nদলিল: ${post.reference}`);
+  if (pronunciation) lines.push(`\nTransliteration: ${pronunciation}`);
+  if (meaning) lines.push(`\nMeaning: ${meaning}`);
+  if (post.reference) lines.push(`\nReference: ${post.reference}`);
   lines.push(`\n${getPostShareUrl(post.id)}`);
   return lines.join("\n");
 }
@@ -921,19 +931,19 @@ el.postsGrid?.addEventListener("click", async (e) => {
 
   if (action === "copy-arabic" && post) {
     const ok = await copyToClipboard(post.arabicText);
-    showToast(ok ? "আরবি মতন কপি হয়েছে।" : "কপি করা যায়নি।", ok ? "success" : "error");
+    showToast(ok ? "Arabic text copied." : "Failed to copy.", ok ? "success" : "error");
     return;
   }
 
   if (action === "copy-full" && post) {
     const ok = await copyToClipboard(buildFormattedDuaText(post));
-    showToast(ok ? "সম্পূর্ণ দোয়া কপি হয়েছে।" : "কপি করা যায়নি।", ok ? "success" : "error");
+    showToast(ok ? "Formatted Dua copied." : "Failed to copy.", ok ? "success" : "error");
     return;
   }
 
   if (action === "copy-link" && post) {
     const ok = await copyToClipboard(getPostShareUrl(post.id));
-    showToast(ok ? "লিংক কপি হয়েছে।" : "কপি করা যায়নি।", ok ? "success" : "error");
+    showToast(ok ? "Link copied to clipboard." : "Failed to copy.", ok ? "success" : "error");
     return;
   }
 
@@ -949,12 +959,12 @@ el.postsGrid?.addEventListener("click", async (e) => {
       } catch (err) {
         if (err.name !== "AbortError") {
           const ok = await copyToClipboard(text);
-          if (ok) showToast("দোয়াটি কপি হয়েছে, এখন শেয়ার করুন।", "success");
+          if (ok) showToast("Dua copied to clipboard for sharing.", "success");
         }
       }
     } else {
       const ok = await copyToClipboard(text);
-      showToast(ok ? "দোয়াটি ক্লিপবোর্ডে কপি হয়েছে।" : "শেয়ার করা যায়নি।", ok ? "success" : "error");
+      showToast(ok ? "Dua copied to clipboard." : "Unable to share.", ok ? "success" : "error");
     }
     return;
   }
@@ -1004,7 +1014,7 @@ el.postsGrid?.addEventListener("click", async (e) => {
         });
       }
     } catch (err) {
-      showToast("ভোট সংরক্ষণে সমস্যা হয়েছে: " + err.message, "error");
+      showToast("Failed to save vote: " + err.message, "error");
     }
     return;
   }
@@ -1014,9 +1024,9 @@ el.postsGrid?.addEventListener("click", async (e) => {
     if (!commentId) return;
     try {
       await deleteDoc(doc(db, "comments", commentId));
-      showToast("মন্তব্য মুছে ফেলা হয়েছে।", "info");
+      showToast("Comment deleted.", "info");
     } catch (err) {
-      showToast("মন্তব্য মোছা যায়নি: " + err.message, "error");
+      showToast("Failed to delete comment: " + err.message, "error");
     }
   }
 });
@@ -1036,7 +1046,7 @@ el.postsGrid?.addEventListener("submit", async (e) => {
 
   const post = state.posts.find((p) => p.id === postId);
   const authorName =
-    state.user.displayName || state.user.email?.split("@")[0] || "ব্যবহারকারী";
+    state.user.displayName || state.user.email?.split("@")[0] || "User";
 
   submitBtn.disabled = true;
   try {
@@ -1049,9 +1059,9 @@ el.postsGrid?.addEventListener("submit", async (e) => {
       createdAt: serverTimestamp()
     });
     input.value = "";
-    showToast("মন্তব্য প্রকাশিত হয়েছে।", "success");
+    showToast("Comment posted.", "success");
   } catch (err) {
-    showToast("মন্তব্য পাঠানো যায়নি: " + err.message, "error");
+    showToast("Failed to post comment: " + err.message, "error");
   } finally {
     submitBtn.disabled = false;
   }

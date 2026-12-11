@@ -55,7 +55,7 @@
   --radius-xl: 28px;
   --radius-pill: 999px;
 
-  --font-bn: "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
+  --font-bn: "Plus Jakarta Sans", "Inter", "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
   --font-ar: "Amiri", "Scheherazade New", "Noto Naskh Arabic", serif;
   --ar-scale: 1;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);

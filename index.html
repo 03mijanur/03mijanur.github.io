@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="bn" data-theme="light">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>আল-দাওয়াহ | সহীহ দোয়া ও সালাফি ইলম পোর্টাল</title>
+  <title>Al-Daua | Authentic Salafi Islamic Knowledge &amp; Dua Portal</title>
   <meta
     name="description"
-    content="কুরআন ও সহীহ সুন্নাহর আলোকে সালাফে সালেহীনের মানহাজ অনুযায়ী সালাত, যাকাত, হজ্জ, উমরাহ, সহীহ দোয়া ও মাসআলা-মাসায়েল।"
+    content="Authentic Duas, Salat, Zakat, Hajj & Umrah, Hadith, and Aqeedah rulings according to the Quran and Sahih Sunnah upon the understanding of the Salaf as-Salih."
   />
 
-  <!-- Google Fonts: Arabic (Amiri, Scheherazade New, Noto Naskh Arabic) & Bengali (Hind Siliguri, Noto Sans Bengali) -->
+  <!-- Google Fonts: Arabic (Amiri, Scheherazade New, Noto Naskh Arabic) & English/UI (Plus Jakarta Sans, Inter) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Scheherazade+New:wght@400;700&display=swap"
     rel="stylesheet"
   />
 
@@ -31,36 +31,36 @@
           </svg>
         </div>
         <div class="brand-text">
-          <div class="brand-title">আল-দাওয়াহ (Al-Daua)</div>
-          <div class="brand-subtitle">কুরআন ও সহীহ সুন্নাহ ভিত্তিক ইলমি পোর্টাল</div>
+          <div class="brand-title">Al-Daua</div>
+          <div class="brand-subtitle">Quran &amp; Sahih Sunnah Knowledge Portal</div>
         </div>
       </a>
 
       <div class="header-actions">
-        <button id="theme-toggle" class="btn btn-sm" type="button" aria-label="থিম পরিবর্তন">
-          ডার্ক
+        <button id="theme-toggle" class="btn btn-sm" type="button" aria-label="Toggle theme">
+          Dark
         </button>
 
         <div id="user-chip" class="user-chip hidden desktop-only">
           <div id="user-avatar" class="user-avatar">U</div>
-          <span id="user-display-name" class="user-name">ব্যবহারকারী</span>
+          <span id="user-display-name" class="user-name">User</span>
         </div>
 
-        <a href="./admin.html" class="btn btn-sm desktop-only" title="অ্যাডমিন প্যানেল">
+        <a href="./admin.html" class="btn btn-sm desktop-only" title="Admin Dashboard">
           <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>অ্যাডমিন</span>
+          <span>Admin</span>
         </a>
 
         <button id="logout-btn" class="btn btn-sm btn-danger hidden desktop-only" type="button">
           <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          <span>লগআউট</span>
+          <span>Sign Out</span>
         </button>
 
         <button
           id="mobile-menu-open"
           class="btn btn-icon mobile-menu-btn"
           type="button"
-          aria-label="মেনু খুলুন"
+          aria-label="Open menu"
         >
           <svg class="icon-svg" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
@@ -70,14 +70,14 @@
 
   <!-- Mobile Slide-out Navigation Drawer -->
   <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop"></div>
-  <aside id="mobile-drawer" class="mobile-drawer" aria-label="মোবাইল নেভিগেশন">
+  <aside id="mobile-drawer" class="mobile-drawer" aria-label="Mobile navigation">
     <div style="display:flex;align-items:center;justify-content:space-between;">
-      <strong style="color:var(--emerald-800);font-size:1.05rem;">মেনু ও ক্যাটাগরি</strong>
+      <strong style="color:var(--emerald-800);font-size:1.05rem;">Menu &amp; Categories</strong>
       <button id="mobile-menu-close" class="btn btn-sm" type="button">✕</button>
     </div>
 
     <div id="mobile-user-info" class="glass-subtle hidden" style="padding:0.9rem;">
-      <div style="font-weight:700;" id="mobile-user-name">ব্যবহারকারী</div>
+      <div style="font-weight:700;" id="mobile-user-name">User</div>
       <div style="font-size:0.8rem;color:var(--text-muted);" id="mobile-user-email"></div>
     </div>
 
@@ -87,19 +87,19 @@
 
     <a href="./admin.html" class="btn" style="justify-content:flex-start;">
       <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      <span>অ্যাডমিন ড্যাশবোর্ড</span>
+      <span>Admin Dashboard</span>
     </a>
 
     <button id="mobile-logout-btn" class="btn btn-danger hidden" type="button" style="justify-content:flex-start;">
       <svg class="icon-svg icon-svg-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-      <span>লগআউট করুন</span>
+      <span>Sign Out</span>
     </button>
   </aside>
 
   <!-- Initial Auth Check Loader -->
   <section id="auth-loading" class="loader-wrap" style="min-height:60vh;">
     <div class="spinner" aria-hidden="true"></div>
-    <p>সেশন যাচাই করা হচ্ছে...</p>
+    <p>Verifying session...</p>
   </section>
 
   <!-- Mandatory Split Emerald Authentication Gate -->
@@ -108,43 +108,43 @@
       <div class="auth-showcase">
         <div class="auth-showcase-inner">
           <div class="auth-bismillah" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-          <h1 class="auth-showcase-title">কুরআন ও সহীহ সুন্নাহর বিশুদ্ধ জ্ঞান ভাণ্ডার</h1>
+          <h1 class="auth-showcase-title">Authentic Islamic Knowledge &amp; Duas</h1>
           <p class="auth-showcase-text">
-            সালাফে সালেহীনের মানহাজ অনুযায়ী নির্ভুল আরবি মতন, বাংলা উচ্চারণ, অর্থ এবং সহীহ দলিলভিত্তিক দোয়া ও মাসআলা।
+            Verified Arabic text with harakat, clear transliteration, accurate translation, and scholarly explanation upon the Salafi methodology.
           </p>
         </div>
         <ul class="auth-feature-list auth-showcase-inner">
           <li>
             <span class="auth-feature-dot">✓</span>
-            <span>হারাকাতযুক্ত স্পষ্ট আরবি মতন ও এক-ক্লিক কপি</span>
+            <span>Crisp Arabic typography with one-click copy</span>
           </li>
           <li>
             <span class="auth-feature-dot">✓</span>
-            <span>সহীহ বুখারী, মুসলিম ও হিসনুল মুসলিমের নির্ভরযোগ্য সূত্র</span>
+            <span>Referenced from Sahih al-Bukhari, Muslim &amp; Hisn al-Muslim</span>
           </li>
           <li>
             <span class="auth-feature-dot">✓</span>
-            <span>সালাত, যাকাত, হজ্জ, দোয়া ও আকীদার পরিচ্ছন্ন শ্রেণিবিন্যাস</span>
+            <span>Organized across Salat, Zakat, Hajj, Duas &amp; Aqeedah</span>
           </li>
           <li>
             <span class="auth-feature-dot">✓</span>
-            <span>রিয়েল-টাইম মন্তব্য, লাইক ও দ্রুত শেয়ার সুবিধা</span>
+            <span>Real-time likes, comments &amp; instant sharing</span>
           </li>
         </ul>
       </div>
 
       <div class="auth-card">
-        <h2 class="auth-heading">পোর্টালে প্রবেশ করুন</h2>
+        <h2 class="auth-heading">Welcome to Al-Daua</h2>
         <p class="auth-subheading">
-          বিনামূল্যে আপনার অ্যাকাউন্টে সাইন ইন বা নিবন্ধন করুন।
+          Sign in or create a free account to explore authentic Duas and rulings.
         </p>
 
         <div class="auth-tabs" role="tablist">
           <button id="tab-login" class="auth-tab active" type="button" role="tab" aria-selected="true">
-            লগইন
+            Sign In
           </button>
           <button id="tab-register" class="auth-tab" type="button" role="tab" aria-selected="false">
-            নতুন অ্যাকাউন্ট
+            Create Account
           </button>
         </div>
 
@@ -153,78 +153,78 @@
         <!-- Login Form -->
         <form id="login-form">
           <div class="form-group">
-            <label class="form-label" for="login-email">ইমেইল</label>
+            <label class="form-label" for="login-email">Email Address</label>
             <input
               id="login-email"
               class="form-control"
               type="email"
-              placeholder="example@email.com"
+              placeholder="name@example.com"
               required
               autocomplete="email"
             />
           </div>
           <div class="form-group">
-            <label class="form-label" for="login-password">পাসওয়ার্ড</label>
+            <label class="form-label" for="login-password">Password</label>
             <input
               id="login-password"
               class="form-control"
               type="password"
-              placeholder="আপনার পাসওয়ার্ড লিখুন"
+              placeholder="Enter your password"
               required
               autocomplete="current-password"
             />
           </div>
           <button id="login-submit-btn" class="btn btn-primary" type="submit" style="width:100%;">
-            সাইন ইন করুন
+            Sign In
           </button>
           <div class="auth-footer-links">
-            <span>পাসওয়ার্ড ভুলে গেছেন?</span>
-            <button id="forgot-password-btn" class="link-btn" type="button">রিসেট লিংক পাঠান</button>
+            <span>Forgot your password?</span>
+            <button id="forgot-password-btn" class="link-btn" type="button">Send Reset Link</button>
           </div>
         </form>
 
         <!-- Register Form -->
         <form id="register-form" class="hidden">
           <div class="form-group">
-            <label class="form-label" for="register-name">আপনার নাম</label>
+            <label class="form-label" for="register-name">Full Name</label>
             <input
               id="register-name"
               class="form-control"
               type="text"
-              placeholder="যেমন: আব্দুল্লাহ আল-মামুন"
+              placeholder="e.g. Abdullah Al-Mamun"
               required
               autocomplete="name"
             />
           </div>
           <div class="form-group">
-            <label class="form-label" for="register-email">ইমেইল</label>
+            <label class="form-label" for="register-email">Email Address</label>
             <input
               id="register-email"
               class="form-control"
               type="email"
-              placeholder="example@email.com"
+              placeholder="name@example.com"
               required
               autocomplete="email"
             />
           </div>
           <div class="form-group">
-            <label class="form-label" for="register-password">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+            <label class="form-label" for="register-password">Password (min 6 characters)</label>
             <input
               id="register-password"
               class="form-control"
               type="password"
               minlength="6"
-              placeholder="একটি শক্তিশালী পাসওয়ার্ড দিন"
+              placeholder="Create a strong password"
               required
               autocomplete="new-password"
             />
           </div>
           <button id="register-submit-btn" class="btn btn-primary" type="submit" style="width:100%;">
-            অ্যাকাউন্ট তৈরি করুন
+            Create Account
           </button>
         </form>
 
-        <div class="auth-divider">অথবা</div>
+        <div class="auth-divider">or</div>
 
         <button id="google-signin-btn" class="google-btn" type="button">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -233,7 +233,7 @@
             <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 8.9 0 10.9 0 13s.6 4.1 1.6 6l3.7-2.8z"/>
             <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
           </svg>
-          <span>Google দিয়ে সাইন ইন করুন</span>
+          <span>Continue with Google</span>
         </button>
       </div>
     </div>
@@ -244,30 +244,30 @@
     <!-- Rich Emerald Islamic Hero Banner -->
     <section class="hero-banner">
       <div class="hero-content">
-        <div class="hero-badge">✦ কুরআন, সহীহ সুন্নাহ ও সালাফে সালেহীনের মানহাজ</div>
-        <h1 class="hero-title">সহীহ দোয়া, যিকির ও ইসলামী জ্ঞান ভাণ্ডার</h1>
+        <div class="hero-badge">✦ Quran, Sahih Sunnah &amp; Methodology of the Salaf</div>
+        <h1 class="hero-title">Authentic Duas, Adhkar &amp; Islamic Rulings</h1>
         <p class="hero-desc">
-          প্রতিটি দোয়া ও মাসআলা বিশুদ্ধ আরবি মতন, নির্ভুল বাংলা উচ্চারণ, সরল অর্থ এবং সহীহ দলিলসহ সুশৃঙ্খলভাবে সাজানো হয়েছে।
+          Every Dua and article is structured with clear Arabic script, accurate transliteration, pure translation, and verified authentic references.
         </p>
       </div>
       <div class="hero-stats">
         <div class="stat-pill">
           <div id="stat-total-posts" class="stat-value">0</div>
-          <div class="stat-label">মোট পোস্ট</div>
+          <div class="stat-label">Total Posts</div>
         </div>
         <div class="stat-pill">
           <div id="stat-visible-posts" class="stat-value">0</div>
-          <div class="stat-label">প্রদর্শিত</div>
+          <div class="stat-label">Showing</div>
         </div>
         <div class="stat-pill">
           <div id="stat-categories-count" class="stat-value">5</div>
-          <div class="stat-label">ক্যাটাগরি</div>
+          <div class="stat-label">Categories</div>
         </div>
       </div>
     </section>
 
     <!-- Search, Font Scale & Category Filter Toolbar -->
-    <section class="glass-card toolbar-panel" aria-label="সার্চ ও ক্যাটাগরি ফিল্টার">
+    <section class="glass-card toolbar-panel" aria-label="Search and category filter">
       <div class="search-row">
         <div class="search-input-wrap">
           <span class="search-icon" aria-hidden="true">
@@ -277,31 +277,31 @@
             id="search-input"
             class="search-input"
             type="search"
-            placeholder="শিরোনাম, বাংলা উচ্চারণ, অর্থ বা সহীহ দলিল দিয়ে খুঁজুন..."
-            aria-label="দোয়া বা প্রবন্ধ খুঁজুন"
+            placeholder="Search by title, pronunciation, translation, or reference..."
+            aria-label="Search Duas and articles"
           />
-          <button id="search-clear" class="search-clear hidden" type="button" title="সার্চ মুছুন">
+          <button id="search-clear" class="search-clear hidden" type="button" title="Clear search">
             ✕
           </button>
         </div>
 
         <div class="toolbar-controls">
-          <div class="font-scale-group" title="আরবি ফন্টের আকার পরিবর্তন">
-            <span style="padding-left:0.35rem;">আরবি ফন্ট:</span>
-            <button id="ar-font-dec" class="font-scale-btn" type="button" aria-label="আরবি ছোট করুন">A-</button>
-            <button id="ar-font-reset" class="font-scale-btn" type="button" aria-label="স্বাভাবিক মাপ">A</button>
-            <button id="ar-font-inc" class="font-scale-btn" type="button" aria-label="আরবি বড় করুন">A+</button>
+          <div class="font-scale-group" title="Adjust Arabic font size">
+            <span style="padding-left:0.35rem;">Arabic Size:</span>
+            <button id="ar-font-dec" class="font-scale-btn" type="button" aria-label="Decrease Arabic font">A-</button>
+            <button id="ar-font-reset" class="font-scale-btn" type="button" aria-label="Reset Arabic font">A</button>
+            <button id="ar-font-inc" class="font-scale-btn" type="button" aria-label="Increase Arabic font">A+</button>
           </div>
 
-          <select id="sort-select" class="form-control" style="width:auto;min-width:170px;" aria-label="সাজানোর ক্রম">
-            <option value="newest">সর্বশেষ প্রকাশিত</option>
-            <option value="popular">সর্বাধিক পছন্দকৃত</option>
-            <option value="oldest">পুরাতন থেকে নতুন</option>
+          <select id="sort-select" class="form-control" style="width:auto;min-width:170px;" aria-label="Sort posts">
+            <option value="newest">Newest First</option>
+            <option value="popular">Most Liked</option>
+            <option value="oldest">Oldest First</option>
           </select>
         </div>
       </div>
 
-      <div id="category-pills" class="category-pills" role="navigation" aria-label="ক্যাটাগরি সমূহ">
+      <div id="category-pills" class="category-pills" role="navigation" aria-label="Categories">
         <!-- Populated dynamically by user-app.js -->
       </div>
     </section>
@@ -310,13 +310,13 @@
     <section id="posts-grid" class="posts-grid" aria-live="polite">
       <div class="loader-wrap" style="grid-column:1 / -1;">
         <div class="spinner" aria-hidden="true"></div>
-        <p>সহীহ দোয়া ও মাসআলা লোড হচ্ছে...</p>
+        <p>Loading authentic Duas and rulings...</p>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    © আল-দাওয়াহ (Al-Daua) — কুরআন ও সহীহ সুন্নাহ ভিত্তিক দাওয়াহ ও ইলমি উদ্যোগ।
+    © Al-Daua — Authentic Islamic Knowledge &amp; Dua Portal upon the Quran and Sahih Sunnah.
   </footer>
 
   <!-- Focus Reader Modal -->
@@ -324,7 +324,7 @@
     <div class="reader-modal">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;">
         <span id="reader-modal-cat" class="category-badge"></span>
-        <button id="reader-modal-close" class="btn btn-sm" type="button">✕ বন্ধ করুন</button>
+        <button id="reader-modal-close" class="btn btn-sm" type="button">✕ Close</button>
       </div>
       <h2 id="reader-modal-title" class="card-title" style="font-size:1.45rem;"></h2>
       <div id="reader-modal-body" style="display:flex;flex-direction:column;gap:1rem;"></div>
@@ -332,22 +332,22 @@
   </div>
 
   <!-- Mobile Bottom Navigation Bar -->
-  <nav id="mobile-bottom-bar" class="mobile-bottom-bar hidden" aria-label="মোবাইল নিচের মেনু">
+  <nav id="mobile-bottom-bar" class="mobile-bottom-bar hidden" aria-label="Mobile bottom navigation">
     <button class="bottom-nav-item active" data-bottom-cat="all" type="button">
       <svg class="icon-svg" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      <span>সকল</span>
+      <span>All</span>
     </button>
     <button class="bottom-nav-item" data-bottom-cat="salat" type="button">
       <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 2L4 7v13h16V7l-8-5z"/><path d="M9 20v-6a3 3 0 0 1 6 0v6"/></svg>
-      <span>সালাত</span>
+      <span>Salat</span>
     </button>
     <button class="bottom-nav-item" data-bottom-cat="authentic-duas" type="button">
       <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-      <span>দোয়া</span>
+      <span>Duas</span>
     </button>
     <button class="bottom-nav-item" id="bottom-search-focus" type="button">
       <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <span>খুঁজুন</span>
+      <span>Search</span>
     </button>
   </nav>
 
